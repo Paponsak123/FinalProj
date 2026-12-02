@@ -1,0 +1,14 @@
+{
+  "name": "afterplay-backend",
+  "scripts": {
+    "seed": "node --env-file=../frontend/.env.local scripts/seed-games.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
