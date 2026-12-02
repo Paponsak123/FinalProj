@@ -219,6 +219,30 @@ select
 from public.reviews r;
 
 -- =========================================================
+-- Data API grants
+-- ตั้งแต่ 30 ต.ค. 2026 Supabase ไม่ให้สิทธิ์ตารางใหม่อัตโนมัติแล้ว ต้อง grant เอง
+-- (grant = เข้าถึงตารางได้ไหม, RLS ด้านล่าง = เห็น/แก้แถวไหนได้)
+-- =========================================================
+
+-- อ่าน: ทุกคน (หน้า Discover เปิดได้โดยไม่ login)
+grant select on
+  public.profiles, public.games, public.reviews, public.review_likes,
+  public.comments, public.comment_likes, public.favorites, public.user_games,
+  public.games_with_stats, public.reviews_with_counts
+to anon, authenticated;
+
+-- เขียน: เฉพาะคนที่ login (RLS จำกัดให้แก้ได้แค่ของตัวเอง)
+grant insert, update, delete on
+  public.reviews, public.comments, public.favorites
+to authenticated;
+grant insert, delete on public.review_likes, public.comment_likes to authenticated;
+grant usage on all sequences in schema public to authenticated;
+
+-- server (script seed, Steam sync) ใช้ secret key = role service_role
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+-- =========================================================
 -- Row Level Security
 -- =========================================================
 alter table public.profiles      enable row level security;
@@ -246,7 +270,7 @@ create policy "users update own profile" on public.profiles
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
-revoke update on public.profiles from anon, authenticated;
+revoke update on public.profiles from anon, authenticated;  -- เผื่อโปรเจกต์ที่ยังให้สิทธิ์อัตโนมัติ
 grant  update (display_name, bio, avatar_url, banner_url) on public.profiles to authenticated;
 
 -- reviews
