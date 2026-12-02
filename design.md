@@ -1,6 +1,6 @@
 # Afterplay — Design Doc
 
-เว็บรีวิวเกม Steam: ผู้ใช้เขียนรีวิว เก็บเกมโปรด สร้างลิสต์ และดึงประวัติการเล่นจาก Steam มาแสดงในโปรไฟล์
+เว็บรีวิวเกม Steam: ผู้ใช้เขียนรีวิว เก็บเกมโปรด และดึงประวัติการเล่นจาก Steam มาแสดงในโปรไฟล์
 
 | | |
 |---|---|
@@ -18,58 +18,119 @@
 - Navbar, Footer, หน้า Discover
 - Sign in / Sign up / ลืมรหัสผ่าน
 - หน้า Games: ค้นหา, กรองแนวเกมและปี, เรียงลำดับ, แบ่งหน้า, popup Game detail
-- เขียนรีวิว, หน้า Reviews, popup Full review, like, คอมเมนต์ (ชั้นเดียว)
-- หน้า Profile: สถิติ, Top 5 favorites, popup Add favorite, รีวิวล่าสุด
+- เขียนรีวิว (แก้ไข / ลบรีวิวของตัวเองได้), หน้า Reviews, popup Full review, like รีวิว, คอมเมนต์ (ชั้นเดียว) + like คอมเมนต์
+- หน้า Profile: สถิติ, Top 5 favorites, popup Add favorite, รีวิวล่าสุด, ปุ่ม Share profile (คัดลอกลิงก์)
+- Navbar: ปุ่ม Sign in ตอนยังไม่ login / avatar + เมนู (Profile, Settings, Sign out) ตอน login แล้ว
+- หน้า static สั้นๆ ของ footer: About, Community guidelines, Privacy, Terms
 
 ### ⭐ Stretch (ทำตามลำดับ ถ้า MVP เสร็จตามกำหนด)
-1. เชื่อม Steam + ป้าย ✓ Verified playtime + ส่วน Recently played
-2. Lists: สร้าง แก้ไข เพิ่มเกม like และบันทึกลิสต์
-3. กราฟการกระจายคะแนนในหน้าเกม
-4. Real-time: like และคอมเมนต์อัปเดตทันที, จำนวนคนที่กำลังดู
-5. แก้โปรไฟล์ + อัปโหลด avatar และ banner
+1. เชื่อม Steam + ป้าย ✓ Verified playtime + ส่วน Recently played + ลิงก์ Steam profile
+2. กราฟการกระจายคะแนนในหน้าเกม
+3. Real-time: like และคอมเมนต์อัปเดตทันที, จำนวนคนที่กำลังดู
+4. หน้า Settings: แก้โปรไฟล์ + อัปโหลด avatar และ banner
+5. แท็บ Games / Reviews ในหน้า Profile (แสดงเกมทั้งหมด / รีวิวทั้งหมดของผู้ใช้)
 
 ### ❌ ตัดออก
-Follow, Wishlist, หน้ารวม Players, Jump to month, ตอบกลับคอมเมนต์ซ้อนชั้น, ⌘K command palette, responsive แบบละเอียด (ทำแค่ให้เปิดบนมือถือได้ไม่พัง)
+Lists (ถูกลบออกจาก Figma แล้ว), Follow + ยอด followers / following, Wishlist (ทั้งปุ่มใน Game detail และแท็บใน Profile), หน้ารวม Players, Jump to month, ตอบกลับคอมเมนต์ซ้อนชั้น, ⌘K command palette, responsive แบบละเอียด (ทำแค่ให้เปิดบนมือถือได้ไม่พัง)
+
+ปุ่มที่อยู่ในดีไซน์แต่ตัดฟีเจอร์ออก (Follow, Wishlist) ให้ซ่อนไปเลย ไม่ต้องทำปุ่มที่กดแล้วไม่มีอะไรเกิดขึ้น
 
 **จุดเช็กความคืบหน้า:** จบวันที่ 4 ถ้า MVP ยังไม่เสร็จ ให้ตัด Stretch ทั้งหมด แล้วใช้วันที่ 5–6 ทำ MVP ให้เสร็จ
 
+### 🔄 เทียบกับ Figma ล่าสุด (2 ธ.ค. 2026)
+**หายไปจาก Figma**
+- หน้า Lists และ popup List detail ถูกลบ
+- เมนู Lists ใน Navbar (เหลือ Discover, Games, Reviews, Players)
+- ส่วน "There's a list for that." ในหน้า Discover
+- ส่วน "From my lists" และแท็บ Lists ในหน้า Profile
+- ข้อความ "Steam library synced 2 hours ago" ในแถบแท็บของ Profile (ยังเหลืออยู่ในเฟรม Add a favorite game)
+
+**เพิ่มเข้ามา:** แท็บ Settings ในหน้า Profile
+
+**ยังไม่ตรงกัน:** frame "site map" ยังมี `lists game` (your list, other list) และ `popular list` ใน Discover อยู่ ควรลบออกให้ตรงกับดีไซน์
+
 ---
 
-## 2. หน้าจอ (อ้างอิง Figma)
+## 2. หน้าจอ
 
-| หน้า | Route | Figma node | สถานะ |
-|---|---|---|---|
-| Discover | `/` | `22:1985` | MVP |
-| Sign in | `/signin` | `52:98` | MVP |
-| Sign up | `/signup` | `52:168` | MVP |
-| Games | `/games` | `32:4535` | MVP |
-| Game detail (popup) | `/games?game={appid}` | `64:445` | MVP |
-| Reviews | `/reviews` | `32:4810` | MVP |
-| Write a review (popup) | `/reviews?write=1` | `73:677` | MVP |
-| Full review (popup) | `/reviews?review={id}` | `38:581` | MVP |
-| Profile | `/u/[username]` | `36:877` | MVP |
-| Add favorite (popup) | ในหน้า Profile | `69:862` | MVP |
-| Lists | `/lists` | `32:5123` | ⭐ |
-| List detail (popup) | `/lists?list={id}` | `66:190` | ⭐ |
-| Settings / Connect Steam | `/settings` | ❗ ยังไม่มีในดีไซน์ | ⭐ |
-| Forgot password | `/forgot-password` | ❗ ยังไม่มีในดีไซน์ | MVP |
-| 404 / empty state | — | ❗ ยังไม่มีในดีไซน์ | MVP |
+| หน้า | Route | สถานะ |
+|---|---|---|
+| Discover | `/` | MVP |
+| Sign in | `/signin` | MVP |
+| Sign up | `/signup` | MVP |
+| Games | `/games` | MVP |
+| Game detail (popup) | `/games?game={appid}` | MVP |
+| Reviews | `/reviews` | MVP |
+| Write a review (popup) | `/reviews?write=1` | MVP |
+| Full review (popup) | `/reviews?review={id}` | MVP |
+| Profile | `/u/[username]` | MVP |
+| Add favorite (popup) | ในหน้า Profile | MVP |
+| Profile แท็บ Games / Reviews | `/u/[username]?tab=games`, `?tab=reviews` | ⭐ (❗ ยังไม่มีในดีไซน์) |
+| Settings / Connect Steam | `/settings` (แท็บ Settings ในหน้า Profile ลิงก์มาที่นี่) | ⭐ (❗ ยังไม่มีในดีไซน์) |
+| Forgot password | `/forgot-password` | MVP (❗ ยังไม่มีในดีไซน์) |
+| About, Community guidelines, Privacy, Terms | `/about`, `/guidelines`, `/privacy`, `/terms` | MVP (❗ ยังไม่มีในดีไซน์ ทำเป็นหน้าข้อความธรรมดา) |
+| 404 / empty state | — | MVP (❗ ยังไม่มีในดีไซน์) |
 
 popup ใช้ query param ใน URL (`?game=123`) จะได้กด back เพื่อปิด popup ได้ และแชร์ลิงก์ไปที่ popup ได้
 
+### ใครเข้าหน้าไหนได้
+- **เปิดเว็บมาเจอหน้า Discover เลย** ไม่ต้อง login
+- **หน้าที่เข้าได้โดยไม่ login:** `/` (Discover), `/signin`, `/signup`, `/forgot-password`, `/auth/callback`, `/about`, `/guidelines`, `/privacy`, `/terms`
+- **หน้าอื่นทั้งหมดต้อง login:** Games, Reviews, Profile, Settings และ popup ทุกตัว ถ้ายังไม่ login จะเด้งไป `/signin?next={หน้าที่จะไป}` แล้ว login เสร็จพากลับไปหน้านั้น
+- ลิงก์ในหน้า Discover ทุกอัน (Explore all games, การ์ดเกม, ปุ่ม +, Read full review, การ์ดผู้เล่น, เกม spotlight) จะพาไป `/signin` เหมือนกัน ถ้ายังไม่ login
+- login อยู่แล้วแต่เข้า `/signin` หรือ `/signup` ให้เด้งกลับ `/`
+- ผลที่ตามมา: ลิงก์จาก Share profile เปิดได้เฉพาะคนที่มีบัญชีแล้ว
+
 ### ฟีเจอร์ในแต่ละหน้า
-- **ทุกหน้า:** Navbar (Discover, Games, Reviews, Lists, Players + ช่องค้นหา), Footer (About, Community guidelines, Privacy, Terms, Discord)
-- **Discover:** Hero + ปุ่ม Sign up, เกมเด่น (Spotlight), จุดเด่น 3 ข้อ, เกมยอดนิยม 6 เกม, รีวิวยอดนิยม 2 อัน, การ์ดผู้เล่นแนะนำ, ลิสต์ยอดนิยม 3 อัน
-- **Sign in / Sign up:** email, password (แสดง/ซ่อนได้, ยาวอย่างน้อย 8 ตัว), username (เฉพาะ Sign up), ลิงก์ลืมรหัสผ่าน
+- **ทุกหน้า:**
+  - Navbar: โลโก้, Discover, Games, Reviews, Players, ช่องค้นหา "Find a game…"
+  - เมนู Players: ใน Figma กดแล้วไปหน้า Profile จึงให้ลิงก์ไปโปรไฟล์ตัวเอง
+  - ช่องค้นหาใน Navbar: พิมพ์แล้วกด Enter ไปที่ `/games?q=...` (ไม่ทำ ⌘K)
+  - ตอนยังไม่ login เมนู Games, Reviews, Players และช่องค้นหายังแสดงอยู่ แต่กดแล้วไป `/signin`
+  - ❗ ดีไซน์ยังไม่มีปุ่ม Sign in / avatar ใน Navbar ต้องเพิ่มเอง
+  - Footer: About, Community guidelines, Privacy, Terms, Find us on Discord
+- **Discover:**
+  - Hero: ปุ่ม Sign up, ลิงก์ "or sign in", ข้อความใต้ปุ่ม
+  - เกมเด่น (In the spotlight): ชื่อ, คะแนน, ปี, แนวเกม, จำนวนรีวิว, ลูกศรเปิด Game detail
+  - จุดเด่น 3 ข้อ
+  - Popular this week: 6 เกม + ลิงก์ "Explore all games"
+  - รีวิวยอดนิยม 2 อัน + ลิงก์ "Read more reviews"
+  - การ์ดผู้เล่นแนะนำ: avatar, ชื่อ, @handle, bio, สถิติ, 4 เกมโปรด (ซ่อนปุ่ม Follow และยอด followers)
+- **Sign in:** email, password (แสดง/ซ่อนได้), ลิงก์ Forgot password, ลิงก์ไป Sign up, ภาพ + เกม spotlight ด้านซ้าย
+- **Sign up:** username, email, password (แสดง/ซ่อนได้, ยาวอย่างน้อย 8 ตัว), ข้อความยอมรับ Terms และ Privacy Policy (ลิงก์ไปหน้า static), ลิงก์ไป Sign in
 - **Games:**
-  - ตัวกรองแนวเกมและปี, ช่องค้นหา, เรียงลำดับ, แท็บช่วงเวลา, แบ่งหน้า
-  - การ์ดเกม: อันดับ, ปุ่ม +, ปี, แนวเกม, คะแนน, จำนวนคนเล่น
-- **Game detail:** ปก, tagline, ชื่อ, ปี, แนวเกม, คะแนน, คำอธิบาย, ปุ่ม Add to my games / Wishlist / View reviews, Developer, Publisher
-- **Reviews:** แท็บ Most loved / All reviews, ปุ่ม Write a review, ตัวกรอง (เกม, ดาว, ปี), จัดกลุ่มตามเดือน, Load more, sidebar เกมที่มีคนพูดถึงเยอะ
-- **Write a review:** ค้นหาและเลือกเกม, ดาว 1–5 พร้อมข้อความกำกับ, ชั่วโมงเล่น, ข้อความรีวิว (สูงสุด 5,000 ตัว + ตัวนับ), ช่องติ๊ก spoiler
-- **Full review:** รีวิวเต็ม, like, คอมเมนต์ (Post, Like, Reply)
-- **Profile:** banner, avatar, ชื่อ, @handle, bio, สถิติ, แท็บ, Top 5 favorites (+/−), Recently played, Recent reviews, From my lists
-- **Lists:** Your lists (Public/Private), ลิสต์จากชุมชน, chip กรองตาม tag, ค้นหา, ปุ่ม Create a list, popup List detail (Save, Like)
+  - ตัวกรองแนวเกม (checkbox), Platform, ปีที่ออก, ปุ่ม Reset filters
+  - ช่องค้นหา, เรียงลำดับ (Most played), แท็บ This month / This week / All time, จำนวนผลลัพธ์
+  - การ์ดเกม: อันดับ, ปุ่ม +, ปี, แนวเกม, คะแนน, จำนวนคนเล่นเดือนนี้
+  - แบ่งหน้า: "Showing 1–8 of N", เลขหน้า, Next
+- **Game detail (popup):** ปก, tagline, ชื่อ, ปี, แนวเกม, คะแนน, About the game, ปุ่ม Add to my games / View reviews, Developer, Publisher (ซ่อนปุ่ม Wishlist)
+  - Steam ไม่มี tagline ให้ใช้ประโยคแรกของ `short_description` หรือไม่แสดง
+- **Reviews:**
+  - แท็บ Most loved / All reviews, ปุ่ม Write a review, ตัวกรอง (เกม, ดาว, ปี)
+  - จัดกลุ่มตามเดือน + จำนวนรีวิวของเดือน, ปุ่ม "Load {เดือนก่อนหน้า}"
+  - การ์ดรีวิว: ปก, avatar (หรืออักษรย่อถ้าไม่มีรูป), username, ชั่วโมงเล่น, วันที่, ชื่อเกม, ปี, ดาว, ข้อความย่อ, ยอด like, ยอดคอมเมนต์, Read full review
+  - sidebar: การ์ด "Great reviews don't all agree" + ลิงก์ Community guidelines, เกมที่มีคนรีวิวเยอะเดือนนี้
+- **Write a review (popup):**
+  - ค้นหาและเลือกเกม (แสดงเกมที่เลือกพร้อม ✓ Selected)
+  - ดาว 1–5 พร้อมข้อความกำกับแต่ละระดับ (เช่น 5 = "An all-time favorite")
+  - ชั่วโมงเล่น, ข้อความรีวิว (สูงสุด 5,000 ตัว + ตัวนับ), ช่องติ๊ก spoiler
+  - "Reviewing as" + avatar, ปุ่ม Cancel / Publish review
+  - ถ้าเคยรีวิวเกมนั้นแล้ว ให้เปิดรีวิวเดิมขึ้นมาแก้ (เพราะ 1 คนรีวิว 1 เกมได้ครั้งเดียว)
+  - ป้าย DRAFT ใช้แสดงสถานะเฉยๆ ไม่ต้องทำระบบบันทึกร่าง
+- **Full review (popup):**
+  - ปก, ชื่อเกม, ดาว, ปี, ผู้เขียน, ชั่วโมงเล่น, วันที่, ข้อความเต็ม, like, ยอดคอมเมนต์
+  - คอมเมนต์: ช่องพิมพ์ + Post, รายการคอมเมนต์ (avatar, ชื่อ, วันที่, Like, Reply)
+  - Reply: ไม่ซ้อนชั้น กดแล้วเติม `@username` ลงในช่องพิมพ์
+  - ❗ ดีไซน์ยังไม่มีปุ่มแก้ไข / ลบ รีวิวและคอมเมนต์ของตัวเอง ใช้เมนู "⋯" เล็กๆ
+- **Profile:**
+  - banner + caption, avatar, ชื่อ, @handle, bio, วันที่สมัคร, ลิงก์ Steam profile ↗
+  - ปุ่ม Share profile (คัดลอกลิงก์), ซ่อนปุ่ม Follow
+  - สถิติ: games played, reviews (ซ่อน followers / following)
+  - แท็บ: Overview, Games, Reviews, Settings (Settings เห็นเฉพาะเจ้าของโปรไฟล์; ซ่อน Wishlist)
+  - Top 5 favorites: อันดับ 01–05, ปุ่ม − ลบ, ช่องว่าง "Add favorite" เปิด popup, ตัวนับ "4 / 5 favorites"
+  - Recently played (⭐ Steam): สถานะ, ดาวที่ผู้ใช้ให้, ชั่วโมงรวม, ชั่วโมงช่วงหลัง, วันที่เล่นล่าสุด, ลิงก์ "All N games", ข้อความสรุป "X hours played in the last 2 weeks · Playtime imported from Steam"
+  - Recent reviews + ลิงก์ "All N reviews"
+- **Add a favorite game (popup):** ค้นหาเกม + ปุ่มล้าง, จำนวนผลลัพธ์, ผลลัพธ์ (ปก, ชื่อ, ปี, developer, แนวเกม, ปุ่ม Add), แถบความจุ "4 of 5 favorites · 1 slot available"
 
 ---
 
@@ -128,14 +189,14 @@ popup ใช้ query param ใน URL (`?game=123`) จะได้กด back 
 |---|---|
 | ปุ่มหลัก | สูง 46px, padding ซ้ายขวา 20px, พื้น `accent`, ตัวอักษร `on-accent`, มุม 5px, มีไอคอนลูกศรขวา |
 | ปุ่มรอง | สูง 30px, padding ซ้ายขวา 12px, พื้น `accent-soft`, ตัวอักษร `accent` 11px |
-| ปุ่มขอบ | พื้นโปร่งใส, ขอบ `border` (ใช้กับ Wishlist, View reviews, Cancel) |
+| ปุ่มขอบ | พื้นโปร่งใส, ขอบ `border` (ใช้กับ Add to my games, View reviews, Cancel, Share profile) |
 | ช่องค้นหา | สูง 38px, พื้น `surface`, มุม 5px, ไอคอนแว่นขยาย 16px |
 | การ์ด | พื้น `surface`, ขอบ 1px `border`, มุม 10px, padding 24px |
 | ปกเกม | ขอบ `border-image`, scrim ด้านล่าง, ชื่อเกมตัวพิมพ์ใหญ่, ปุ่ม + (28×28, `overlay`) มุมขวาบน |
 | ดาว | ★ สี `accent` |
 
 ### ไอคอน
-ใช้ **lucide-react** (ไอคอนใน Figma มีชื่อตรงกับ Lucide): `search`, `arrow-right`, `arrow-up-right`, `plus`, `heart`, `message-circle`, `gamepad-2`, `book-open`, `compass`, `eye`, `x`, `chevron-down`, `sliders-horizontal`, `layers`, `share-2`, `refresh-cw`, `lock`, `globe`
+ใช้ **lucide-react** (ไอคอนใน Figma มีชื่อตรงกับ Lucide): `search`, `arrow-right`, `arrow-up-right`, `plus`, `heart`, `message-circle`, `gamepad-2`, `book-open`, `compass`, `eye`, `x`, `chevron-down`, `sliders-horizontal`, `layers`, `share-2`, `refresh-cw`, `flame`, `messages-square`, `image`, `circle-x`, `check`, `eye-off`, `log-out`
 
 โลโก้ ✱ ใช้ไอคอน `asterisk` สี `accent`
 
@@ -178,21 +239,23 @@ app/
   forgot-password/page.tsx
   games/page.tsx             # + popup Game detail (?game=)
   reviews/page.tsx           # + popup Write / Full review
-  lists/page.tsx             # ⭐
-  u/[username]/page.tsx      # Profile
+  u/[username]/page.tsx      # Profile (+ ?tab=games / reviews)
   settings/page.tsx          # ⭐ แก้โปรไฟล์, Connect Steam
+  (static)/about/page.tsx    # หน้าข้อความของ footer
+  (static)/guidelines/page.tsx
+  (static)/privacy/page.tsx
+  (static)/terms/page.tsx
   auth/callback/route.ts     # รับลิงก์ยืนยัน email / reset password
   api/steam/connect/route.ts # ⭐
   api/steam/callback/route.ts# ⭐
   not-found.tsx
 components/
   ui/                        # shadcn: dialog, select, checkbox, tabs, button
-  layout/                    # Navbar, Footer
+  layout/                    # Navbar, UserMenu, Footer
   game/                      # GameCard, GameCover, GameDetailModal
   review/                    # ReviewCard, StarRating, WriteReviewModal, FullReviewModal, CommentList
-  profile/                   # ProfileHeader, FavoriteShelf, AddFavoriteModal
-  list/                      # ListCard, ListDetailModal  ⭐
-actions/                     # Server Actions: reviews, comments, likes, favorites, lists, profile
+  profile/                   # ProfileHeader, ProfileTabs, FavoriteShelf, AddFavoriteModal, RecentlyPlayed
+actions/                     # Server Actions: reviews, comments, likes, favorites, profile
 lib/
   supabase/client.ts         # client ฝั่งเบราว์เซอร์
   supabase/server.ts         # client ฝั่ง server (อ่าน cookie)
@@ -268,6 +331,12 @@ create table comments (
   created_at timestamptz not null default now()
 );
 
+create table comment_likes (
+  user_id uuid references profiles on delete cascade,
+  comment_id bigint references comments on delete cascade,
+  primary key (user_id, comment_id)
+);
+
 create table favorites (
   user_id uuid references profiles on delete cascade,
   appid int references games,
@@ -286,31 +355,6 @@ create table user_games (
   last_played_at timestamptz,
   primary key (user_id, appid)
 );
-
--- ⭐ Lists
-create table lists (
-  id bigint generated always as identity primary key,
-  user_id uuid not null references profiles on delete cascade,
-  title text not null check (char_length(title) between 1 and 80),
-  description text check (char_length(description) <= 300),
-  tag text,
-  is_public boolean not null default true,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table list_items (
-  list_id bigint references lists on delete cascade,
-  appid int references games,
-  position int not null default 0,
-  primary key (list_id, appid)
-);
-
-create table list_likes (
-  user_id uuid references profiles on delete cascade,
-  list_id bigint references lists on delete cascade,
-  primary key (user_id, list_id)
-);
 ```
 
 ### สร้าง profile อัตโนมัติตอนสมัคร
@@ -322,11 +366,10 @@ create table list_likes (
 | `profiles` | ทุกคน | เฉพาะเจ้าของ (`auth.uid() = id`) |
 | `games` | ทุกคน | ไม่มีใครแก้ผ่านเว็บ (ใช้ script ด้วย service role) |
 | `reviews` | ทุกคน | เฉพาะเจ้าของ (`auth.uid() = user_id`) |
-| `review_likes`, `list_likes` | ทุกคน | เฉพาะเจ้าของ |
-| `comments` | ทุกคน | เพิ่มได้เมื่อ login, ลบได้เฉพาะเจ้าของ |
+| `review_likes`, `comment_likes` | ทุกคน | เฉพาะเจ้าของ |
+| `comments` | ทุกคน | เพิ่มได้เมื่อ login, แก้ / ลบได้เฉพาะเจ้าของ |
 | `favorites` | ทุกคน | เฉพาะเจ้าของ |
 | `user_games` | ทุกคน (ใช้แสดงในโปรไฟล์) | server เท่านั้น |
-| `lists`, `list_items` | ลิสต์ public หรือของตัวเอง | เฉพาะเจ้าของลิสต์ |
 
 ### ข้อมูลที่คำนวณ
 - **จำนวน like และคอมเมนต์:** ดึงพร้อมกันด้วย `select('*, review_likes(count), comments(count)')`
@@ -341,7 +384,30 @@ create table list_likes (
 - Supabase ออก JWT เก็บใน cookie ให้อัตโนมัติผ่าน `@supabase/ssr` จึงไม่ต้องลง `jsonwebtoken` หรือ `bcrypt` เอง
 - **ฝั่ง server ใช้ `supabase.auth.getUser()` เพื่อเช็กว่าใคร login อยู่** ห้ามใช้ `getSession()` เช็กสิทธิ์ เพราะไม่ได้ตรวจว่า token ถูกต้อง
 - ลืมรหัสผ่าน: `resetPasswordForEmail()` → ลิงก์ในอีเมลกลับมาที่ `/auth/callback` → หน้าตั้งรหัสใหม่
-- หน้าที่ต้อง login: เขียนรีวิว, like, คอมเมนต์, favorites, lists, settings (ถ้ายังไม่ login ให้พาไป `/signin`)
+- หน้าที่ต้อง login: ทุกหน้ายกเว้น Discover, หน้า auth และหน้า static (รายการเต็มอยู่ในหัวข้อ 2 "ใครเข้าหน้าไหนได้")
+- Sign out: อยู่ในเมนู avatar ที่ Navbar เรียก `supabase.auth.signOut()` แล้วกลับหน้าแรก
+
+### กันหน้าที่ต้อง login (ใน `middleware.ts`)
+```ts
+const PUBLIC = ['/', '/signin', '/signup', '/forgot-password', '/auth/callback',
+                '/about', '/guidelines', '/privacy', '/terms'];
+
+// หลัง refresh session ของ Supabase แล้ว
+const { data: { user } } = await supabase.auth.getUser();
+const path = request.nextUrl.pathname;
+
+if (!user && !PUBLIC.includes(path)) {
+  const url = new URL('/signin', request.url);
+  url.searchParams.set('next', path + request.nextUrl.search);
+  return NextResponse.redirect(url);
+}
+if (user && (path === '/signin' || path === '/signup')) {
+  return NextResponse.redirect(new URL('/', request.url));
+}
+```
+- ตั้ง `matcher` ให้ข้ามไฟล์ static (`_next`, รูป, `favicon.ico`)
+- หลัง login สำเร็จ พาไปที่ค่า `next` **เฉพาะเมื่อขึ้นต้นด้วย `/` และไม่ขึ้นต้นด้วย `//`** ถ้าไม่ผ่านให้ไป `/` (กันการพาผู้ใช้ไปเว็บอื่น)
+- middleware แค่พาไปหน้า signin เท่านั้น Server Action ทุกตัวยังต้องเช็ก `getUser()` เองอีกรอบ
 
 ---
 
@@ -371,6 +437,8 @@ create table list_likes (
 - ถ้าผู้ใช้ตั้ง Game details เป็น private จะได้ผลว่าง ให้แสดงข้อความบอกวิธีตั้งค่า
 - **Verified playtime:** ตอนบันทึกรีวิว server เช็กใน `user_games` ถ้ามีเกมนั้น ให้ตั้ง `is_verified = true` และใช้ชั่วโมงจาก Steam
 - Sync ใหม่: ปุ่ม "Sync now" ในหน้า Settings
+- **สถานะใน Recently played:** Steam ไม่มีข้อมูล Playing / Completed / Replaying ให้แสดง "Playing" เมื่อ `playtime_2weeks > 0` นอกนั้นไม่ต้องแสดงสถานะ
+- **ดาวใน Recently played:** ใช้คะแนนจากรีวิวของผู้ใช้สำหรับเกมนั้น ถ้ายังไม่ได้รีวิวให้แสดงปุ่ม "Review"
 
 ---
 
@@ -431,7 +499,7 @@ create table list_likes (
 | 3 พฤ. | UI Sign in / Sign up<br>หน้า Reviews + Write a review | Server Actions: รีวิว, like, คอมเมนต์ |
 | 4 ศ. | Full review + คอมเมนต์<br>หน้า Discover | ข้อมูล Profile, favorites (สูงสุด 5), ข้อมูลหน้าแรก<br>**→ MVP เสร็จ** |
 | 5 ส. | หน้า Profile + Add favorite | ⭐ Connect Steam + Verified + Recently played |
-| 6 อา. | ⭐ UI Lists / กราฟคะแนน / responsive | ⭐ ข้อมูล Lists / Realtime |
+| 6 อา. | ⭐ หน้า Settings / กราฟคะแนน / responsive | ⭐ Realtime / อัปโหลดรูป / แท็บ Games, Reviews ใน Profile |
 | 7 จ. | **ร่วมกัน:** แก้บั๊ก, ข้อมูลตัวอย่าง, deploy, ซ้อม demo<br>**หยุดเพิ่มฟีเจอร์ตั้งแต่เที่ยง** | |
 
 ### กติกาทีม
@@ -445,6 +513,8 @@ create table list_likes (
 - [ ] เปิด RLS ทุกตาราง และทดสอบว่าแก้ข้อมูลของคนอื่นไม่ได้
 - [ ] ตรวจ input ทุก Server Action ด้วย zod
 - [ ] เช็กผู้ใช้ด้วย `getUser()` ฝั่ง server
+- [ ] ลองเปิดทุกหน้าตอนยังไม่ login: เข้าได้แค่ Discover, หน้า auth และหน้า static ที่เหลือต้องเด้งไป `/signin`
+- [ ] ค่า `next` ตอน redirect หลัง login ต้องเป็น path ในเว็บเท่านั้น
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` และ `STEAM_API_KEY` ไม่มีขึ้นต้นด้วย `NEXT_PUBLIC_` และไม่ถูกใช้ในฝั่งเบราว์เซอร์
 - [ ] `.env.local` ไม่ถูก commit (`.gitignore` มี `.env*` แล้ว)
 - [ ] ไม่ใช้ `dangerouslySetInnerHTML` กับข้อความจากผู้ใช้
@@ -457,7 +527,16 @@ create table list_likes (
 - [ ] อาจารย์กำหนดให้ใช้ Socket.IO ไหม
 - [ ] อาจารย์อนุญาตให้ใช้ AI ช่วยเขียนโค้ดไหม (ต้องระบุในรายงานหรือเปล่า)
 - [ ] เกณฑ์ให้คะแนน (rubric)
-- [ ] ดีไซน์ที่ยังไม่มี: Settings / Connect Steam, Edit profile, Create list, Forgot password, 404, empty state, หน้ามือถือ
+- [ ] ลบ Lists ออกจาก frame "site map" ใน Figma ให้ตรงกับดีไซน์ (หรือถ้าจะเอา Lists กลับมา ต้องกู้หน้า Lists คืนและเพิ่มตารางใน DB)
+- [ ] ปุ่ม + บนการ์ดเกม และ "Add to my games" ทำอะไร: แนะนำให้เปิด Write a review โดยเลือกเกมนั้นไว้ให้ (ไม่ต้องสร้างตารางใหม่)
+- [ ] ดีไซน์ที่ยังไม่มี:
+  - Navbar ตอน login แล้ว (avatar + เมนู) และปุ่ม Sign in ตอนยังไม่ login
+  - Settings / Connect Steam, Edit profile
+  - แท็บ Games และ Reviews ในหน้า Profile
+  - ปุ่มแก้ไข / ลบ รีวิวและคอมเมนต์
+  - Forgot password, หน้า About / Guidelines / Privacy / Terms
+  - 404, empty state (ยังไม่มีรีวิว, ยังไม่มีเกมโปรด, ค้นหาไม่เจอ), หน้ามือถือ
+- [ ] เฟรม Add a favorite game ยังเป็นแท็บแบบเก่า (มี Lists, ไม่มี Settings) ให้แก้ให้ตรงกับหน้า Profile
 - [ ] ตัวกรอง Platform ในหน้า Games: เอา PlayStation / Xbox / Switch ออก เพราะข้อมูลจาก Steam มีแค่ PC
 - [ ] ช่อง Hours played: ดึงจาก Steam อัตโนมัติเมื่อเชื่อม Steam แล้ว
 - [ ] ใช้ชื่อปุ่มเรียงรีวิวให้ตรงกัน ("Most loved" หรือ "Popular reviews")
