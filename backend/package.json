@@ -1,7 +1,8 @@
 {
   "name": "afterplay-backend",
   "scripts": {
-    "seed": "node --env-file=../frontend/.env.local scripts/seed-games.mjs"
+    "seed": "node --env-file=../frontend/.env.local scripts/seed-games.mjs",
+    "seed:dry": "node --env-file-if-exists=../frontend/.env.local scripts/seed-games.mjs --dry-run"
   },
   "type": "module",
   "private": true,
