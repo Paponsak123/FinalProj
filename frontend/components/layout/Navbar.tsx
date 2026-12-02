@@ -1,72 +1,73 @@
+"use client";
+
 import Link from "next/link";
-import { Asterisk } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { NavLinks } from "./NavLinks";
-import { NavSearch } from "./NavSearch";
-import { UserMenu, type NavUser } from "./UserMenu";
+import { usePathname } from "next/navigation";
+import { Asterisk, Search } from "lucide-react";
 
-async function getCurrentUser(): Promise<NavUser | null> {
-  // ยังไม่ได้ใส่ค่า Supabase ใน .env.local ให้ถือว่ายังไม่ login
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
-    return null;
-  }
+// เมนูทั้งหมดใน Navbar
+const links = [
+  { label: "Discover", href: "/" },
+  { label: "Games", href: "/games" },
+  { label: "Reviews", href: "/reviews" },
+  { label: "Players", href: "/players" },
+];
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("username, display_name, avatar_url")
-    .eq("id", user.id)
-    .single();
-  if (!profile) return null;
-
-  return {
-    username: profile.username,
-    displayName: profile.display_name ?? profile.username,
-    avatarUrl: profile.avatar_url,
-  };
-}
-
-export async function Navbar() {
-  const user = await getCurrentUser();
+export function Navbar() {
+  // path ของหน้าที่เปิดอยู่ เช่น "/games" ใช้เช็กว่าเมนูไหนต้องไฮไลต์
+  const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-12 px-5 pt-4 md:h-[88px] md:flex-nowrap md:px-[72px] md:pt-0">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2"
-          aria-label="Afterplay home"
-        >
-          <span className="grid size-[31px] place-items-center">
-            <Asterisk className="size-5 text-accent" strokeWidth={2.5} />
-          </span>
-          <span className="font-display text-[28px] leading-9 font-bold tracking-tight">
-            afterplay
-          </span>
+    <header className="border-b border-border bg-bg">
+      <div className="mx-auto flex h-[88px] max-w-[1440px] items-center gap-12 px-5 md:px-[72px]">
+        {/* โลโก้ */}
+        <Link href="/" className="flex items-center gap-2">
+          <Asterisk className="size-5 text-accent" />
+          <span className="font-display text-[28px] font-bold">afterplay</span>
         </Link>
 
-        <NavLinks username={user?.username ?? null} />
+        {/* เมนู (ซ่อนบนจอมือถือ) */}
+        <nav className="hidden h-full gap-7 md:flex">
+          {links.map((link) => {
+            const isActive = pathname === link.href;
 
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={
+                  isActive
+                    ? "flex items-center border-b-[3px] border-accent pt-[3px] text-[13px] font-semibold text-text"
+                    : "flex items-center text-[13px] font-medium text-text-muted hover:text-text"
+                }
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* ด้านขวา: ช่องค้นหา + ปุ่ม Sign in */}
         <div className="ml-auto flex items-center gap-4">
-          <NavSearch signedIn={user !== null} />
-          {user ? (
-            <UserMenu user={user} />
-          ) : (
-            <Link
-              href="/signin"
-              className="inline-flex h-[38px] items-center rounded-sm bg-accent px-4 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
-            >
-              Sign in
-            </Link>
-          )}
+          {/* กด Enter แล้วไปที่ /games?q=คำที่พิมพ์ */}
+          <form
+            action="/games"
+            className="hidden h-[38px] w-[195px] items-center gap-2.5 rounded-sm bg-surface px-3 md:flex"
+          >
+            <Search className="size-4 text-text-subtle" />
+            <input
+              type="search"
+              name="q"
+              placeholder="Find a game…"
+              className="w-full bg-transparent text-xs outline-none placeholder:text-text-subtle"
+            />
+          </form>
+
+          <Link
+            href="/signin"
+            className="flex h-[38px] items-center whitespace-nowrap rounded-sm bg-accent px-4 text-sm font-semibold text-on-accent hover:opacity-90"
+          >
+            Sign in
+          </Link>
         </div>
       </div>
     </header>
