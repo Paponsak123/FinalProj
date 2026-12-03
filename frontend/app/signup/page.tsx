@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AuthHero } from "@/components/auth/AuthHero";
 import { PasswordInput, authInputClass } from "@/components/auth/PasswordInput";
+import { VerifySignupCode } from "@/components/auth/VerifySignupCode";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
@@ -16,6 +17,8 @@ export default function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // ขั้นที่ 2: Supabase ส่งรหัส OTP ไปที่อีเมลแล้ว ให้กรอกรหัส
+  const [needsCode, setNeedsCode] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault(); // กันไม่ให้หน้าเว็บโหลดใหม่
@@ -58,10 +61,17 @@ export default function SignUpPage() {
         return;
       }
 
-      // Supabase ต้องปิด "Confirm email" ไว้ สมัครเสร็จจะได้ session (login) ทันที
-      // ถ้ายังเปิดอยู่จะไม่ได้ session ต้องไปกดยืนยันในอีเมลก่อน
+      // อีเมลนี้มีบัญชีที่ยืนยันแล้ว: Supabase ไม่ส่ง error (กันคนเดาว่าอีเมลไหนมีบัญชี)
+      // และไม่ส่งเมล แต่คืน user ที่ identities ว่างมาแทน
+      if (data.user && data.user.identities?.length === 0) {
+        setError("An account with this email already exists. Try signing in.");
+        setLoading(false);
+        return;
+      }
+
+      // ยังไม่ได้ session = Supabase เปิด "Confirm email" อยู่ ส่งรหัสไปที่อีเมลแล้ว
       if (!data.session) {
-        setError("Account created. Please confirm your email, then sign in.");
+        setNeedsCode(true);
         setLoading(false);
         return;
       }
@@ -90,6 +100,13 @@ export default function SignUpPage() {
       {/* ฟอร์มด้านขวา */}
       <div className="flex items-center justify-center">
         <div className="w-full max-w-[432px]">
+          {needsCode ? (
+            <VerifySignupCode
+              email={email}
+              onBack={() => setNeedsCode(false)}
+            />
+          ) : (
+            <>
               <p className="text-[11px] font-semibold text-accent uppercase">
                 Your next chapter
               </p>
@@ -101,7 +118,10 @@ export default function SignUpPage() {
                 place.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+              <form
+                onSubmit={handleSubmit}
+                className="mt-8 flex flex-col gap-6"
+              >
                 {/* Username: ตัวอักษร ตัวเลข _ ยาว 3–20 ตัว (ตัวใหญ่ได้ database แปลงเป็นตัวเล็กให้) */}
                 <div>
                   <label htmlFor="username" className="text-[13px] font-medium">
@@ -161,7 +181,10 @@ export default function SignUpPage() {
 
                 {/* Confirm password: ต้องตรงกับ Password */}
                 <div>
-                  <label htmlFor="confirm-password" className="text-[13px] font-medium">
+                  <label
+                    htmlFor="confirm-password"
+                    className="text-[13px] font-medium"
+                  >
                     Confirm password
                   </label>
                   <div className="mt-2.5">
@@ -210,6 +233,8 @@ export default function SignUpPage() {
                   Sign in
                 </Link>
               </p>
+            </>
+          )}
         </div>
       </div>
     </main>
