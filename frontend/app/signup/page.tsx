@@ -59,6 +59,14 @@ export default function SignUpPage() {
         return;
       }
 
+      // อีเมลนี้มีบัญชีที่ยืนยันแล้ว: Supabase ไม่ส่ง error (กันคนเดาว่าอีเมลไหนมีบัญชี)
+      // และไม่ส่งเมล แต่คืน user ที่ identities ว่างมาแทน
+      if (data.user && data.user.identities?.length === 0) {
+        setError("An account with this email already exists. Try signing in.");
+        setLoading(false);
+        return;
+      }
+
       if (!data.session) {
         // ยังไม่ได้ session = ต้องยืนยันอีเมลด้วยรหัส OTP ก่อน
         setNeedsCode(true);
