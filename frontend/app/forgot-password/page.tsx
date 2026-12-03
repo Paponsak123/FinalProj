@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
       });
 
       if (error?.code === "over_email_send_rate_limit") {
-        setError("Too many emails sent. Please wait a minute and try again.");
+        setError("We've hit the email limit for now. Please try again later.");
       } else if (error) {
         setError("Something went wrong. Please try again.");
       } else {

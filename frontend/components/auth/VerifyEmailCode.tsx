@@ -36,15 +36,21 @@ export function VerifyEmailCode({
     const supabase = createClient();
     const startedAt = Date.now();
     let done = false;
+    let pausedUntil = 0; // โดน Supabase จำกัดจำนวนครั้ง (429) ให้หยุดลองไปพักหนึ่ง
 
     async function trySignIn() {
       if (done || checking.current) return;
       if (Date.now() - startedAt > POLL_LIMIT_MS) return;
+      if (Date.now() < pausedUntil) return;
       checking.current = true;
 
       // ยังไม่ยืนยันอีเมล จะได้ error "email_not_confirmed" กลับมา ก็แค่รอรอบถัดไป
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       checking.current = false;
+
+      if (error?.status === 429) {
+        pausedUntil = Date.now() + 2 * 60_000;
+      }
 
       if (!error && !done) {
         done = true;
@@ -119,7 +125,7 @@ export function VerifyEmailCode({
     if (error) {
       setError(
         error.code === "over_email_send_rate_limit"
-          ? "Please wait a minute before asking for another code."
+          ? "We've hit the email limit for now. Please try again later."
           : "Couldn't send a new code. Please try again.",
       );
     } else {

@@ -225,7 +225,7 @@ function signUpErrorMessage(code: string | undefined, message: string) {
     case "weak_password":
       return "Please choose a stronger password.";
     case "over_email_send_rate_limit":
-      return "Too many sign-up emails. Please wait a minute and try again.";
+      return "We've hit the email limit for now. Please try again later.";
     case "unexpected_failure":
       // trigger สร้าง profile ไม่ผ่าน (เช่น username ซ้ำพร้อมกัน)
       return "Couldn't create your profile. Try a different username.";
