@@ -15,6 +15,8 @@ export function AuthHero({
         src="/images/auth-hero.jpg"
         alt=""
         fill
+        // แสดงเฉพาะจอ lg ขึ้นไป ในคอลัมน์กว้าง 640px (ให้ Next.js เลือกขนาดรูปให้พอดี)
+        sizes="640px"
         priority
         className="object-cover"
       />
