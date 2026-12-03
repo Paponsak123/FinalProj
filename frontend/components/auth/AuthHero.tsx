@@ -1,6 +1,13 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { apiGet } from "@/lib/api/client";
+import { formatCompact } from "@/lib/format";
+import type { GameList, GameSummary } from "@/types/game";
 
 // การ์ดรูปภาพด้านซ้ายของหน้า Sign in และ Sign up (ซ่อนบนจอเล็ก)
+// ดึงเกมยอดนิยมมา แล้วสลับปกเกมทุก 5 วินาที
 export function AuthHero({
   headline,
   description,
@@ -8,18 +15,56 @@ export function AuthHero({
   headline: React.ReactNode;
   description: string;
 }) {
+  const [games, setGames] = useState<GameSummary[]>([]);
+  const [index, setIndex] = useState(0); // เกมที่กำลังแสดงอยู่
+
+  // 1) โหลดเกมยอดนิยม 6 เกมที่มีปก
+  useEffect(() => {
+    apiGet<GameList>("/api/games?sort=popular")
+      .then((data) => setGames(data.games.filter((g) => g.cover_url).slice(0, 6)))
+      .catch(() => {}); // backend ไม่ทำงาน: ใช้รูปเดิมไปก่อน
+  }, []);
+
+  // 2) เลื่อนไปเกมถัดไปทุก 5 วินาที (วนกลับไปเกมแรกเมื่อถึงเกมสุดท้าย)
+  useEffect(() => {
+    if (games.length < 2) return;
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % games.length);
+    }, 5000);
+    return () => clearInterval(timer); // หยุดตอนออกจากหน้า
+  }, [games.length]);
+
+  const game = games[index];
+
   return (
     <div className="relative hidden h-[744px] overflow-hidden rounded-card lg:block">
-      {/* รูปพื้นหลัง + เงาไล่สีด้านล่างให้อ่านตัวหนังสือได้ */}
-      <Image
-        src="/images/auth-hero.jpg"
-        alt=""
-        fill
-        // แสดงเฉพาะจอ lg ขึ้นไป ในคอลัมน์กว้าง 640px (ให้ Next.js เลือกขนาดรูปให้พอดี)
-        sizes="640px"
-        priority
-        className="object-cover"
-      />
+      {/* ยังไม่มีข้อมูลเกม: ใช้รูปเดิม */}
+      {games.length === 0 && (
+        <Image
+          src="/images/auth-hero.jpg"
+          alt=""
+          fill
+          sizes="640px"
+          priority
+          className="object-cover"
+        />
+      )}
+
+      {/* ปกเกมซ้อนกันทุกรูป อันที่เลือกอยู่ทึบ อันอื่นโปร่งใส จึงค่อยๆ จางเปลี่ยนกัน */}
+      {games.map((g, i) => (
+        <Image
+          key={g.appid}
+          src={g.cover_url!}
+          alt=""
+          fill
+          sizes="640px"
+          className={`object-cover transition-opacity duration-1000 ${
+            i === index ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+
+      {/* เงาไล่สีด้านล่างให้อ่านตัวหนังสือได้ */}
       <div className="absolute inset-0 bg-black/30" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/50 to-bg" />
 
@@ -38,23 +83,37 @@ export function AuthHero({
           {description}
         </p>
 
-        <hr className="my-7 border-white/10" />
-
-        {/* เกมเด่น (ตอนนี้ใส่ข้อมูลตายตัวไว้ก่อน) */}
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-accent uppercase">
-              In the spotlight
-            </p>
-            <p className="mt-1.5 font-display text-[21px]">
-              Clair Obscur: Expedition 33
-            </p>
-            <p className="mt-2 text-xs text-text-subtle">
-              2025 · RPG · 24.8k reviews
-            </p>
-          </div>
-          <p className="text-sm font-semibold text-accent">★ 4.8</p>
-        </div>
+        {/* เกมที่ปกกำลังแสดงอยู่ */}
+        {game && (
+          <>
+            <hr className="my-7 border-white/10" />
+            <div
+              key={game.appid}
+              className="flex animate-in items-end justify-between gap-4 duration-700 fade-in"
+            >
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-accent uppercase">
+                  In the spotlight
+                </p>
+                <p className="mt-1.5 truncate font-display text-[21px]">
+                  {game.name}
+                </p>
+                <p className="mt-2 text-xs text-text-subtle">
+                  {[
+                    game.release_year,
+                    game.genres[0],
+                    `${formatCompact(game.review_count)} reviews`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <p className="shrink-0 text-sm font-semibold text-accent">
+                ★ {game.avg_rating !== null ? game.avg_rating.toFixed(1) : "–"}
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
