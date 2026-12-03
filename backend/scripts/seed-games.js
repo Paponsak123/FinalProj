@@ -1,12 +1,14 @@
 // ดึงข้อมูลเกมจาก Steam Store แล้ว upsert ลงตาราง games
 //
-//   npm run seed             ดึงจาก Steam แล้วบันทึกลง Supabase
+//   npm run seed             ดึงจาก Steam แล้วบันทึกลง database (ใช้ DATABASE_URL ใน backend/.env)
 //   npm run seed:dry         ดึงจาก Steam แล้วแสดงผลเฉยๆ ไม่บันทึก (ไม่ต้องมี DB)
 //   npm run seed -- 570 730  เพิ่มเฉพาะ appid ที่ระบุ
 //
 // รันซ้ำได้: เกมที่มีอยู่แล้วจะถูกอัปเดต ไม่ซ้ำ
 
-import { createClient } from "@supabase/supabase-js";
+"use strict";
+
+require("dotenv").config({ quiet: true });
 
 // เกมในดีไซน์ Figma อยู่บนสุด ที่เหลือเป็นเกมยอดนิยมหลายแนว
 const APP_IDS = [
@@ -92,22 +94,53 @@ async function fetchGame(appid) {
   };
 }
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // ใช้ Secret key (sb_secret_...) หรือ service_role แบบเก่าก็ได้ ห้ามใช้ในฝั่งเบราว์เซอร์
-  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
+// บันทึกลงตาราง games: ถ้ามี appid อยู่แล้วให้อัปเดตแทน (INSERT ... ON CONFLICT)
+async function saveGames(games) {
+  const pool = require("../config/db");
+  const sql = `
+    INSERT INTO games (appid, name, short_description, header_url, cover_url,
+                       genres, release_year, developer, publisher)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    ON CONFLICT (appid) DO UPDATE SET
+      name = EXCLUDED.name,
+      short_description = EXCLUDED.short_description,
+      header_url = EXCLUDED.header_url,
+      cover_url = EXCLUDED.cover_url,
+      genres = EXCLUDED.genres,
+      release_year = EXCLUDED.release_year,
+      developer = EXCLUDED.developer,
+      publisher = EXCLUDED.publisher`;
+
+  // ทำใน transaction: ถ้าพังกลางทาง จะไม่มีเกมไหนถูกบันทึกครึ่งๆ กลางๆ
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const g of games) {
+      await client.query(sql, [
+        g.appid, g.name, g.short_description, g.header_url, g.cover_url,
+        g.genres, g.release_year, g.developer, g.publisher,
+      ]);
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+}
+
+async function main() {
+  // เช็กก่อนเริ่มดึง จะได้ไม่ต้องรอ 2 นาทีแล้วค่อยรู้ว่าบันทึกไม่ได้
+  if (!dryRun && !process.env.DATABASE_URL) {
     console.error(
-      "✘ ไม่พบ NEXT_PUBLIC_SUPABASE_URL หรือ SUPABASE_SERVICE_ROLE_KEY ใน frontend/.env.local\n" +
+      "✘ ไม่พบ DATABASE_URL ใน backend/.env\n" +
         "  ใส่ค่าก่อน หรือใช้ npm run seed:dry เพื่อดูข้อมูลโดยไม่บันทึก",
     );
     process.exit(1);
   }
-  return createClient(url, key, { auth: { persistSession: false } });
-}
 
-async function main() {
-  const supabase = dryRun ? null : getSupabase();
   console.log(`${dryRun ? "[dry run] " : ""}ดึงข้อมูล ${appIds.length} เกมจาก Steam (~${Math.ceil((appIds.length * DELAY_MS) / 60000)} นาที)\n`);
 
   const games = [];
@@ -133,10 +166,11 @@ async function main() {
     return;
   }
 
-  const { error } = await supabase.from("games").upsert(games, { onConflict: "appid" });
-  if (error) {
-    console.error("\n✘ บันทึกลง Supabase ไม่สำเร็จ:", error.message);
-    if (error.code === "PGRST205") console.error("  ยังไม่ได้รัน backend/supabase/schema.sql ใน SQL Editor");
+  try {
+    await saveGames(games);
+  } catch (error) {
+    console.error("\n✘ บันทึกลง database ไม่สำเร็จ:", error.message);
+    if (error.code === "42P01") console.error("  ยังไม่ได้รัน backend/supabase/schema.sql ใน SQL Editor");
     process.exit(1);
   }
   console.log(`\n✔ บันทึก ${games.length} เกมลงตาราง games แล้ว`);
