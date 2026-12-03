@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { AuthHero } from "@/components/auth/AuthHero";
+import { PasswordInput, authInputClass } from "@/components/auth/PasswordInput";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
@@ -12,9 +13,10 @@ export default function SignUpPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // ถ้า Supabase เปิด "Confirm email" ไว้ ต้องไปกดลิงก์ในอีเมลก่อนถึงจะ login ได้
+  const [checkEmail, setCheckEmail] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault(); // กันไม่ให้หน้าเว็บโหลดใหม่
@@ -23,24 +25,49 @@ export default function SignUpPage() {
 
     try {
       const supabase = createClient();
+
+      // เช็กก่อนว่า username ซ้ำไหม (ตาราง profiles ทุกคนอ่านได้)
+      const { data: taken } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("username", username)
+        .maybeSingle();
+      if (taken) {
+        setError("That username is already taken.");
+        setLoading(false);
+        return;
+      }
+
       // ส่ง username ไปด้วย trigger ใน database จะเอาไปสร้าง profile ให้
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username } },
+        options: {
+          data: { username },
+          // ลิงก์ยืนยันในอีเมลจะกลับมาที่ /auth/callback
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+        },
       });
 
       if (error) {
-        setError(error.message);
-      } else {
-        router.push("/");
-        router.refresh();
+        setError(signUpErrorMessage(error.code, error.message));
+        setLoading(false);
+        return;
       }
+
+      if (!data.session) {
+        // ยังไม่ได้ session = ต้องยืนยันอีเมลก่อน
+        setCheckEmail(true);
+        setLoading(false);
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
@@ -59,121 +86,150 @@ export default function SignUpPage() {
       {/* ฟอร์มด้านขวา */}
       <div className="flex items-center justify-center">
         <div className="w-full max-w-[432px]">
-          <p className="text-[11px] font-semibold text-accent uppercase">
-            Your next chapter
-          </p>
-          <h1 className="mt-3 font-display text-[40px] leading-tight font-bold">
-            Make it your story.
-          </h1>
-          <p className="mt-3 text-base leading-[1.65] text-text-muted">
-            Create an account. Keep the games that stay with you in one place.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
-            {/* Username: a-z, 0-9, _ ยาว 3–20 ตัว (ตรงกับกฎใน database) */}
+          {checkEmail ? (
             <div>
-              <label htmlFor="username" className="text-[13px] font-medium">
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                required
-                pattern="[a-z0-9_]{3,20}"
-                title="3–20 characters: lowercase letters, numbers or _"
-                placeholder="Choose your player name"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="mt-2.5 h-[52px] w-full rounded-sm border border-border bg-surface px-4 text-[15px] outline-none placeholder:text-text-subtle focus:border-accent"
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="text-[13px] font-medium">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-2.5 h-[52px] w-full rounded-sm border border-border bg-surface px-4 text-[15px] outline-none placeholder:text-text-subtle focus:border-accent"
-              />
-            </div>
-
-            {/* Password: อย่างน้อย 8 ตัว */}
-            <div>
-              <label htmlFor="password" className="text-[13px] font-medium">
-                Password
-              </label>
-              <div className="relative mt-2.5">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={8}
-                  placeholder="Create a password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-[52px] w-full rounded-sm border border-border bg-surface pr-12 pl-4 text-[15px] outline-none placeholder:text-text-subtle focus:border-accent"
-                />
-                {/* ปุ่มแสดง/ซ่อนรหัสผ่าน */}
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-4 -translate-y-1/2 text-text-muted hover:text-text"
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-[18px]" />
-                  ) : (
-                    <Eye className="size-[18px]" />
-                  )}
-                </button>
-              </div>
-              <p className="mt-2.5 text-xs text-text-subtle">
-                Use at least 8 characters.
+              <MailCheck className="size-10 text-accent" />
+              <h1 className="mt-6 font-display text-[40px] leading-tight font-bold">
+                Check your email.
+              </h1>
+              <p className="mt-3 text-base leading-[1.65] text-text-muted">
+                We sent a confirmation link to{" "}
+                <span className="text-text">{email}</span>. Open it to finish
+                creating your account.
               </p>
-            </div>
-
-            <p className="text-xs text-text-muted">
-              By creating an account, you agree to our{" "}
-              <Link href="/terms" className="text-text underline">
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="text-text underline">
-                Privacy Policy
+              <Link
+                href="/signin"
+                className="mt-8 inline-block text-sm font-semibold text-accent hover:underline"
+              >
+                Back to sign in
               </Link>
-              .
-            </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-[11px] font-semibold text-accent uppercase">
+                Your next chapter
+              </p>
+              <h1 className="mt-3 font-display text-[40px] leading-tight font-bold">
+                Make it your story.
+              </h1>
+              <p className="mt-3 text-base leading-[1.65] text-text-muted">
+                Create an account. Keep the games that stay with you in one
+                place.
+              </p>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
+              <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+                {/* Username: a-z, 0-9, _ ยาว 3–20 ตัว (ตรงกับกฎใน database) */}
+                <div>
+                  <label htmlFor="username" className="text-[13px] font-medium">
+                    Username
+                  </label>
+                  <input
+                    id="username"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    pattern="[a-z0-9_]{3,20}"
+                    title="3–20 characters: lowercase letters, numbers or _"
+                    placeholder="Choose your player name"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    className={`mt-2.5 ${authInputClass}`}
+                  />
+                </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-[52px] items-center justify-center gap-2 rounded-sm bg-accent text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
-            >
-              {loading ? "Creating account…" : "Create account"}
-              <ArrowRight className="size-[17px]" />
-            </button>
-          </form>
+                {/* Email */}
+                <div>
+                  <label htmlFor="email" className="text-[13px] font-medium">
+                    Email address
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={`mt-2.5 ${authInputClass}`}
+                  />
+                </div>
 
-          <p className="mt-8 text-center text-[13px] text-text-muted">
-            Already have an account?{" "}
-            <Link
-              href="/signin"
-              className="font-semibold text-accent hover:underline"
-            >
-              Sign in
-            </Link>
-          </p>
+                {/* Password: อย่างน้อย 8 ตัว */}
+                <div>
+                  <label htmlFor="password" className="text-[13px] font-medium">
+                    Password
+                  </label>
+                  <div className="mt-2.5">
+                    <PasswordInput
+                      id="password"
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Create a password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  <p className="mt-2.5 text-xs text-text-subtle">
+                    Use at least 8 characters.
+                  </p>
+                </div>
+
+                <p className="text-xs text-text-muted">
+                  By creating an account, you agree to our{" "}
+                  <Link href="/terms" className="text-text underline">
+                    Terms
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="text-text underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+
+                {error && <p className="text-sm text-red-400">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex h-[52px] items-center justify-center gap-2 rounded-sm bg-accent text-sm font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
+                >
+                  {loading ? "Creating account…" : "Create account"}
+                  <ArrowRight className="size-[17px]" />
+                </button>
+              </form>
+
+              <p className="mt-8 text-center text-[13px] text-text-muted">
+                Already have an account?{" "}
+                <Link
+                  href="/signin"
+                  className="font-semibold text-accent hover:underline"
+                >
+                  Sign in
+                </Link>
+              </p>
+            </>
+          )}
         </div>
       </div>
     </main>
   );
+}
+
+// แปลง error จาก Supabase เป็นข้อความที่ผู้ใช้อ่านเข้าใจ
+function signUpErrorMessage(code: string | undefined, message: string) {
+  switch (code) {
+    case "user_already_exists":
+    case "email_exists":
+      return "An account with this email already exists.";
+    case "weak_password":
+      return "Please choose a stronger password.";
+    case "over_email_send_rate_limit":
+      return "Too many sign-up emails. Please wait a minute and try again.";
+    case "unexpected_failure":
+      // trigger สร้าง profile ไม่ผ่าน (เช่น username ซ้ำพร้อมกัน)
+      return "Couldn't create your profile. Try a different username.";
+    default:
+      return message;
+  }
 }

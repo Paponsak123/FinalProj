@@ -1,18 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AuthHero } from "@/components/auth/AuthHero";
+import { PasswordInput, authInputClass } from "@/components/auth/PasswordInput";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/safe-next";
 
-export default function SignInPage() {
+export default function SignInPage({ searchParams }: PageProps<"/signin">) {
+  // ?next= มาจาก proxy.ts (หน้าที่จะไปก่อนโดนเด้งมา login)
+  // ?error=link มาจาก /auth/callback (ลิงก์ในอีเมลหมดอายุ)
+  const params = use(searchParams);
+  const next = typeof params.next === "string" ? params.next : null;
+
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    params.error === "link"
+      ? "That link is invalid or has expired. Please try again."
+      : "",
+  );
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -28,16 +38,22 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setError("Email or password is incorrect.");
-      } else {
-        router.push("/");
-        router.refresh();
+        setError(
+          error.code === "email_not_confirmed"
+            ? "Please confirm your email first. Check your inbox."
+            : "Email or password is incorrect.",
+        );
+        setLoading(false);
+        return;
       }
+
+      // login เสร็จพากลับไปหน้าที่จะไป
+      router.push(safeNext(next));
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
@@ -76,10 +92,11 @@ export default function SignInPage() {
                 id="email"
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-2.5 h-[52px] w-full rounded-sm border border-border bg-surface px-4 text-[15px] outline-none placeholder:text-text-subtle focus:border-accent"
+                className={`mt-2.5 ${authInputClass}`}
               />
             </div>
 
@@ -96,29 +113,15 @@ export default function SignInPage() {
                   Forgot password?
                 </Link>
               </div>
-              <div className="relative mt-2.5">
-                <input
+              <div className="mt-2.5">
+                <PasswordInput
                   id="password"
-                  type={showPassword ? "text" : "password"}
                   required
+                  autoComplete="current-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-[52px] w-full rounded-sm border border-border bg-surface pr-12 pl-4 text-[15px] outline-none placeholder:text-text-subtle focus:border-accent"
                 />
-                {/* ปุ่มแสดง/ซ่อนรหัสผ่าน */}
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute top-1/2 right-4 -translate-y-1/2 text-text-muted hover:text-text"
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-[18px]" />
-                  ) : (
-                    <Eye className="size-[18px]" />
-                  )}
-                </button>
               </div>
             </div>
 
