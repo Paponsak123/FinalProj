@@ -1,4 +1,4 @@
-// หน้า Discover (ยังไม่ได้ทำ)
+// หน้า Discover (หน้าแรก "/" เข้าได้โดยไม่ต้อง login)
 import Link from "next/link";
 
 const popularGames = [
@@ -149,7 +149,7 @@ export default function HomePage() {
 
                 <p className="text-xs font-medium text-stone-100">
                   or{" "}
-                  <Link href="/login" className="underline hover:text-lime-300">
+                  <Link href="/signin" className="underline hover:text-lime-300">
                     sign in
                   </Link>{" "}
                   if you have an account
