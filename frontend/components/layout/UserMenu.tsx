@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -30,7 +31,8 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Open account menu"
-        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        // ล็อกขนาดเป็นวงกลม 38px ไม่ให้ flex ของ Navbar บีบหรือยืด
+        className="size-[38px] shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Avatar className="size-[38px]">
           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
@@ -42,12 +44,15 @@ export function UserMenu({ user }: { user: CurrentUser }) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" sideOffset={8} className="w-52">
-        <DropdownMenuLabel className="px-1.5 py-1.5">
-          <p className="truncate text-sm font-semibold text-text">{name}</p>
-          <p className="truncate text-xs font-normal text-text-muted">
-            @{user.username}
-          </p>
-        </DropdownMenuLabel>
+        {/* Base UI บังคับให้ Label อยู่ใน Group */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="px-1.5 py-1.5">
+            <p className="truncate text-sm font-semibold text-text">{name}</p>
+            <p className="truncate text-xs font-normal text-text-muted">
+              @{user.username}
+            </p>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push(`/u/${user.username}`)}>
           <User />
