@@ -19,6 +19,17 @@ export async function GET(request: NextRequest) {
     // template อีเมลแบบ default และ OAuth ส่ง ?code= มา
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     ok = !error;
+
+    // เปิดลิงก์คนละเครื่อง/เบราว์เซอร์กับที่สมัคร: Supabase ยืนยันอีเมลให้แล้ว
+    // แต่ login ที่นี่ไม่ได้ (รหัสลับของ PKCE อยู่ใน cookie ของเครื่องที่สมัคร)
+    if (error?.code === "pkce_code_verifier_not_found") {
+      const url = new URL("/signin", request.url);
+      url.searchParams.set(
+        "error",
+        next.startsWith("/reset-password") ? "other-device-reset" : "confirmed-elsewhere",
+      );
+      return NextResponse.redirect(url);
+    }
   } else if (tokenHash && type) {
     // template อีเมลแบบ {{ .TokenHash }} ส่ง ?token_hash=&type= มา
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });

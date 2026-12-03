@@ -1,18 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 import { authInputClass } from "@/components/auth/PasswordInput";
 import { createClient } from "@/lib/supabase/client";
 
-// ขั้นที่ 2 ของ Sign up: กรอกรหัส OTP ที่ Supabase ส่งไปทางอีเมล
-// (template "Confirm signup" ใน Supabase ต้องใส่ {{ .Token }} ไว้)
+// ลอง login ซ้ำทุก 15 วินาที (ไม่ถี่กว่านี้ เพราะ Supabase จำกัดการ login ประมาณ 30 ครั้ง / 5 นาที)
+const POLL_MS = 15_000;
+// รอได้นานสุด 15 นาที แล้วเลิกลอง
+const POLL_LIMIT_MS = 15 * 60_000;
+
+// ขั้นที่ 2 ของ Sign up: รอยืนยันอีเมล ทำได้ 2 แบบ
+// 1) กรอกรหัส OTP (template "Confirm signup" ใน Supabase ต้องใส่ {{ .Token }} ไว้)
+// 2) กดลิงก์ในอีเมลจากเครื่องไหนก็ได้ หน้านี้ลอง login ด้วยรหัสผ่านที่เพิ่งสมัครซ้ำเรื่อยๆ
+//    พออีเมลยืนยันแล้ว login ผ่าน ก็พาเข้าเว็บเองบนเครื่องที่สมัคร
 export function VerifyEmailCode({
   email,
+  password,
   onBack,
 }: {
   email: string;
+  password: string;
   onBack: () => void;
 }) {
   const router = useRouter();
@@ -21,6 +30,44 @@ export function VerifyEmailCode({
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const checking = useRef(false); // กันยิงซ้อนกัน
+
+  useEffect(() => {
+    const supabase = createClient();
+    const startedAt = Date.now();
+    let done = false;
+
+    async function trySignIn() {
+      if (done || checking.current) return;
+      if (Date.now() - startedAt > POLL_LIMIT_MS) return;
+      checking.current = true;
+
+      // ยังไม่ยืนยันอีเมล จะได้ error "email_not_confirmed" กลับมา ก็แค่รอรอบถัดไป
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      checking.current = false;
+
+      if (!error && !done) {
+        done = true;
+        router.push("/");
+        router.refresh();
+      }
+    }
+
+    const timer = setInterval(trySignIn, POLL_MS);
+    // กลับมาที่แท็บนี้ (เช่น เพิ่งกดยืนยันในมือถือเสร็จ) ให้ลองทันทีไม่ต้องรอ
+    const onVisible = () => {
+      if (document.visibilityState === "visible") trySignIn();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+
+    return () => {
+      done = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [email, password, router]);
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
@@ -89,8 +136,8 @@ export function VerifyEmailCode({
       </h1>
       <p className="mt-3 text-base leading-[1.65] text-text-muted">
         We sent an email to <span className="text-text">{email}</span>. Enter
-        the code below, or click the link in the email, to finish creating
-        your account.
+        the code below, or click the link in the email on any device. This
+        page will sign you in once your email is confirmed.
       </p>
 
       <form onSubmit={handleVerify} className="mt-8 flex flex-col gap-6">

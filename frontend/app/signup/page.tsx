@@ -99,7 +99,11 @@ export default function SignUpPage() {
       <div className="flex items-center justify-center">
         <div className="w-full max-w-[432px]">
           {needsCode ? (
-            <VerifyEmailCode email={email} onBack={() => setNeedsCode(false)} />
+            <VerifyEmailCode
+              email={email}
+              password={password}
+              onBack={() => setNeedsCode(false)}
+            />
           ) : (
             <>
               <p className="text-[11px] font-semibold text-accent uppercase">
