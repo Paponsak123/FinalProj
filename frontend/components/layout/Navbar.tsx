@@ -19,10 +19,10 @@ export function Navbar() {
   // เมนูทั้งหมดใน Navbar (ยังไม่ login กดแล้ว proxy.ts จะพาไปหน้า Sign in เอง)
   // Players ใน Figma พาไปหน้า Profile จึงลิงก์ไปโปรไฟล์ตัวเอง
   const links = [
-    { label: "Discover", href: "/" },
+    { label: "Discover", href: "/discover" },
     { label: "Games", href: "/games" },
     { label: "Reviews", href: "/reviews" },
-    { label: "Players", href: user ? `/u/${user.username}` : "/signin" },
+    { label: "Players", href: "/players/juniperplays" }
   ];
 
   return (
