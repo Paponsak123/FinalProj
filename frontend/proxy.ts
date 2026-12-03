@@ -49,6 +49,15 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
+  // ถ้า Supabase ส่งลิงก์ในอีเมลกลับมาที่หน้าแรก (/?code=...) ส่งต่อให้ /auth/callback แลกเป็น session
+  const code = request.nextUrl.searchParams.get("code");
+  if (path === "/" && code) {
+    const url = new URL("/auth/callback", request.url);
+    url.searchParams.set("code", code);
+    url.searchParams.set("next", "/");
+    return redirectWithCookies(url, response);
+  }
+
   if (!isSignedIn && !PUBLIC_PATHS.includes(path)) {
     const url = new URL("/signin", request.url);
     url.searchParams.set("next", path + request.nextUrl.search);

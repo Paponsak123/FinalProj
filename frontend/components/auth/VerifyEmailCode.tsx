@@ -61,7 +61,13 @@ export function VerifyEmailCode({
     setResending(true);
 
     const supabase = createClient();
-    const { error } = await supabase.auth.resend({ type: "signup", email });
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+      },
+    });
 
     if (error) {
       setError(
@@ -82,9 +88,9 @@ export function VerifyEmailCode({
         Check your email.
       </h1>
       <p className="mt-3 text-base leading-[1.65] text-text-muted">
-        We sent a verification code to{" "}
-        <span className="text-text">{email}</span>. Enter it below to finish
-        creating your account.
+        We sent an email to <span className="text-text">{email}</span>. Enter
+        the code below, or click the link in the email, to finish creating
+        your account.
       </p>
 
       <form onSubmit={handleVerify} className="mt-8 flex flex-col gap-6">

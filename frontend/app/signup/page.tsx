@@ -45,7 +45,12 @@ export default function SignUpPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username } },
+        options: {
+          data: { username },
+          // ถ้าอีเมลมีลิงก์ยืนยัน กดแล้วกลับมาที่ /auth/callback เพื่อ login ให้เลย
+          // (ต้องมี http://localhost:3000/** ใน Redirect URLs ของ Supabase)
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+        },
       });
 
       if (error) {
