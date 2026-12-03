@@ -21,12 +21,10 @@ export default function SignInPage({ searchParams }: PageProps<"/signin">) {
   const [error, setError] = useState(
     params.error === "link"
       ? "That link is invalid or has expired. Please try again."
-      : params.error === "other-device-reset"
-        ? "Open the reset link in the same browser where you asked for it."
+      : params.error === "other-device"
+        ? "Open the email link in the same browser where you asked for it."
         : "",
   );
-  // ยืนยันอีเมลจากเครื่องอื่น (เช่น มือถือ) สำเร็จแล้ว
-  const confirmedElsewhere = params.error === "confirmed-elsewhere";
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -85,13 +83,6 @@ export default function SignInPage({ searchParams }: PageProps<"/signin">) {
           <p className="mt-3 text-base text-text-muted">
             Sign in to your Afterplay journal.
           </p>
-
-          {confirmedElsewhere && (
-            <p className="mt-6 rounded-sm border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent">
-              Email confirmed! The device you signed up on will sign in by
-              itself, or you can sign in here.
-            </p>
-          )}
 
           <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
             {/* Email */}

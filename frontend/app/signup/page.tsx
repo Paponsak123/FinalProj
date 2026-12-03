@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AuthHero } from "@/components/auth/AuthHero";
 import { PasswordInput, authInputClass } from "@/components/auth/PasswordInput";
-import { VerifyEmailCode } from "@/components/auth/VerifyEmailCode";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
@@ -14,14 +13,19 @@ export default function SignUpPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  // ขั้นที่ 2: Supabase ส่งรหัส OTP ไปที่อีเมลแล้ว ให้กรอกรหัส
-  const [needsCode, setNeedsCode] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault(); // กันไม่ให้หน้าเว็บโหลดใหม่
     setError("");
+
+    if (password !== confirmPassword) {
+      setError("Passwords don't match.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -45,12 +49,7 @@ export default function SignUpPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { username },
-          // ถ้าอีเมลมีลิงก์ยืนยัน กดแล้วกลับมาที่ /auth/callback เพื่อ login ให้เลย
-          // (ต้องมี http://localhost:3000/** ใน Redirect URLs ของ Supabase)
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
-        },
+        options: { data: { username } },
       });
 
       if (error) {
@@ -59,17 +58,10 @@ export default function SignUpPage() {
         return;
       }
 
-      // อีเมลนี้มีบัญชีที่ยืนยันแล้ว: Supabase ไม่ส่ง error (กันคนเดาว่าอีเมลไหนมีบัญชี)
-      // และไม่ส่งเมล แต่คืน user ที่ identities ว่างมาแทน
-      if (data.user && data.user.identities?.length === 0) {
-        setError("An account with this email already exists. Try signing in.");
-        setLoading(false);
-        return;
-      }
-
+      // Supabase ต้องปิด "Confirm email" ไว้ สมัครเสร็จจะได้ session (login) ทันที
+      // ถ้ายังเปิดอยู่จะไม่ได้ session ต้องไปกดยืนยันในอีเมลก่อน
       if (!data.session) {
-        // ยังไม่ได้ session = ต้องยืนยันอีเมลด้วยรหัส OTP ก่อน
-        setNeedsCode(true);
+        setError("Account created. Please confirm your email, then sign in.");
         setLoading(false);
         return;
       }
@@ -98,14 +90,6 @@ export default function SignUpPage() {
       {/* ฟอร์มด้านขวา */}
       <div className="flex items-center justify-center">
         <div className="w-full max-w-[432px]">
-          {needsCode ? (
-            <VerifyEmailCode
-              email={email}
-              password={password}
-              onBack={() => setNeedsCode(false)}
-            />
-          ) : (
-            <>
               <p className="text-[11px] font-semibold text-accent uppercase">
                 Your next chapter
               </p>
@@ -175,6 +159,24 @@ export default function SignUpPage() {
                   </p>
                 </div>
 
+                {/* Confirm password: ต้องตรงกับ Password */}
+                <div>
+                  <label htmlFor="confirm-password" className="text-[13px] font-medium">
+                    Confirm password
+                  </label>
+                  <div className="mt-2.5">
+                    <PasswordInput
+                      id="confirm-password"
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Type your password again"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </div>
+                </div>
+
                 <p className="text-xs text-text-muted">
                   By creating an account, you agree to our{" "}
                   <Link href="/terms" className="text-text underline">
@@ -208,8 +210,6 @@ export default function SignUpPage() {
                   Sign in
                 </Link>
               </p>
-            </>
-          )}
         </div>
       </div>
     </main>
@@ -224,8 +224,6 @@ function signUpErrorMessage(code: string | undefined, message: string) {
       return "An account with this email already exists.";
     case "weak_password":
       return "Please choose a stronger password.";
-    case "over_email_send_rate_limit":
-      return "We've hit the email limit for now. Please try again later.";
     case "unexpected_failure":
       // trigger สร้าง profile ไม่ผ่าน (เช่น username ซ้ำพร้อมกัน)
       return "Couldn't create your profile. Try a different username.";
