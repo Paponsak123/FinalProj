@@ -6,7 +6,7 @@ import { Asterisk, Search } from "lucide-react";
 
 // เมนูทั้งหมดใน Navbar
 const links = [
-  { label: "Discover", href: "/" },
+  { label: "Discover", href: "/discover" },
   { label: "Games", href: "/games" },
   { label: "Reviews", href: "/reviews" },
   { label: "Players", href: "/players" },
