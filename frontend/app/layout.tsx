@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
-import { getCurrentUser } from "@/lib/auth";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,16 +18,14 @@ export const metadata: Metadata = {
   description: "Review the games you've played on Steam.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const user = await getCurrentUser();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`dark ${inter.variable} ${spaceGrotesk.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
-        <Navbar user={user} />
+        <Navbar />
         {children}
       </body>
     </html>

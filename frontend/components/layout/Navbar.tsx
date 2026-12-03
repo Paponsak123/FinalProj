@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Asterisk, Search } from "lucide-react";
 
-// เมนูทั้งหมดใน Navbar
+// เมนูทั้งหมดใน Navbar (ยังไม่ login กดแล้ว proxy.ts จะพาไปหน้า Sign in เอง)
+// Players = หน้า Profile ตาม Figma
 const links = [
-  { label: "Discover", href: "/discover" },
+  { label: "Discover", href: "/" },
   { label: "Games", href: "/games" },
   { label: "Reviews", href: "/reviews" },
   { label: "Players", href: "/players" },
@@ -15,15 +16,6 @@ const links = [
 export function Navbar() {
   // path ของหน้าที่เปิดอยู่ เช่น "/games" ใช้เช็กว่าเมนูไหนต้องไฮไลต์
   const pathname = usePathname();
-
-  // เมนูทั้งหมดใน Navbar (ยังไม่ login กดแล้ว proxy.ts จะพาไปหน้า Sign in เอง)
-  // Players ใน Figma พาไปหน้า Profile จึงลิงก์ไปโปรไฟล์ตัวเอง
-  const links = [
-    { label: "Discover", href: "/discover" },
-    { label: "Games", href: "/games" },
-    { label: "Reviews", href: "/reviews" },
-    { label: "Players", href: "/players/juniperplays" }
-  ];
 
   return (
     <header className="border-b border-border bg-bg">
