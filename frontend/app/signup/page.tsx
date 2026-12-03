@@ -28,10 +28,11 @@ export default function SignUpPage() {
       const supabase = createClient();
 
       // เช็กก่อนว่า username ซ้ำไหม (ตาราง profiles ทุกคนอ่านได้)
+      // ใน database เก็บเป็นตัวเล็ก จึงต้องเทียบแบบตัวเล็ก (Bob กับ bob ถือว่าซ้ำ)
       const { data: taken } = await supabase
         .from("profiles")
         .select("id")
-        .eq("username", username)
+        .eq("username", username.toLowerCase())
         .maybeSingle();
       if (taken) {
         setError("That username is already taken.");
@@ -39,7 +40,8 @@ export default function SignUpPage() {
         return;
       }
 
-      // ส่ง username ไปด้วย trigger ใน database จะเอาไปสร้าง profile ให้
+      // ส่ง username ตามที่พิมพ์ไป trigger ใน database จะเก็บ
+      // username เป็นตัวเล็ก (ใช้ใน URL) และ display_name ตามที่พิมพ์ (ใช้แสดงชื่อ)
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -99,7 +101,7 @@ export default function SignUpPage() {
               </p>
 
               <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
-                {/* Username: a-z, 0-9, _ ยาว 3–20 ตัว (ตรงกับกฎใน database) */}
+                {/* Username: ตัวอักษร ตัวเลข _ ยาว 3–20 ตัว (ตัวใหญ่ได้ database แปลงเป็นตัวเล็กให้) */}
                 <div>
                   <label htmlFor="username" className="text-[13px] font-medium">
                     Username
@@ -109,11 +111,11 @@ export default function SignUpPage() {
                     type="text"
                     required
                     autoComplete="username"
-                    pattern="[a-z0-9_]{3,20}"
-                    title="3–20 characters: lowercase letters, numbers or _"
+                    pattern="[A-Za-z0-9_]{3,20}"
+                    title="3–20 characters: letters, numbers or _"
                     placeholder="Choose your player name"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    onChange={(e) => setUsername(e.target.value)}
                     className={`mt-2.5 ${authInputClass}`}
                   />
                 </div>
