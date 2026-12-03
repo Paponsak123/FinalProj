@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, MailCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AuthHero } from "@/components/auth/AuthHero";
 import { PasswordInput, authInputClass } from "@/components/auth/PasswordInput";
+import { VerifyEmailCode } from "@/components/auth/VerifyEmailCode";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
@@ -15,8 +16,8 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  // ถ้า Supabase เปิด "Confirm email" ไว้ ต้องไปกดลิงก์ในอีเมลก่อนถึงจะ login ได้
-  const [checkEmail, setCheckEmail] = useState(false);
+  // ขั้นที่ 2: Supabase ส่งรหัส OTP ไปที่อีเมลแล้ว ให้กรอกรหัส
+  const [needsCode, setNeedsCode] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault(); // กันไม่ให้หน้าเว็บโหลดใหม่
@@ -42,11 +43,7 @@ export default function SignUpPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { username },
-          // ลิงก์ยืนยันในอีเมลจะกลับมาที่ /auth/callback
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
-        },
+        options: { data: { username } },
       });
 
       if (error) {
@@ -56,8 +53,8 @@ export default function SignUpPage() {
       }
 
       if (!data.session) {
-        // ยังไม่ได้ session = ต้องยืนยันอีเมลก่อน
-        setCheckEmail(true);
+        // ยังไม่ได้ session = ต้องยืนยันอีเมลด้วยรหัส OTP ก่อน
+        setNeedsCode(true);
         setLoading(false);
         return;
       }
@@ -86,24 +83,8 @@ export default function SignUpPage() {
       {/* ฟอร์มด้านขวา */}
       <div className="flex items-center justify-center">
         <div className="w-full max-w-[432px]">
-          {checkEmail ? (
-            <div>
-              <MailCheck className="size-10 text-accent" />
-              <h1 className="mt-6 font-display text-[40px] leading-tight font-bold">
-                Check your email.
-              </h1>
-              <p className="mt-3 text-base leading-[1.65] text-text-muted">
-                We sent a confirmation link to{" "}
-                <span className="text-text">{email}</span>. Open it to finish
-                creating your account.
-              </p>
-              <Link
-                href="/signin"
-                className="mt-8 inline-block text-sm font-semibold text-accent hover:underline"
-              >
-                Back to sign in
-              </Link>
-            </div>
+          {needsCode ? (
+            <VerifyEmailCode email={email} onBack={() => setNeedsCode(false)} />
           ) : (
             <>
               <p className="text-[11px] font-semibold text-accent uppercase">
