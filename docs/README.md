@@ -12,6 +12,7 @@
 | 4 | [04-write-review.md](04-write-review.md) | popup เขียน / แก้ / ลบรีวิว (CRUD รีวิว) |
 | 5 | [05-reviews-page.md](05-reviews-page.md) | หน้า Reviews (แท็บ, ตัวกรอง, จัดกลุ่มตามเดือน) |
 | 6 | [06-full-review.md](06-full-review.md) | popup รีวิวเต็ม + like + คอมเมนต์ |
+| 7 | [07-steam-connect.md](07-steam-connect.md) | หน้า Settings: เชื่อม Steam, sync, เลิกเชื่อม |
 
 ---
 
