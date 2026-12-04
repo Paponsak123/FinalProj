@@ -11,7 +11,7 @@ import { Dialog, DialogClose, DialogOverlay, DialogPortal, DialogTitle } from "@
 import { StarRatingInput } from "@/components/review/StarRatingInput";
 import { apiGet, ApiError } from "@/lib/api/client";
 import { createReview, deleteReview, getMe, getMyReview, updateReview } from "@/lib/api/reviews";
-import { createClient } from "@/lib/supabase/client";
+import { getToken } from "@/lib/supabase/token";
 import type { GameList, GameSummary } from "@/types/game";
 import type { Me, Review } from "@/types/review";
 
@@ -26,14 +26,6 @@ type Props = {
 };
 
 const MAX_LENGTH = 5000;
-
-// token ของคนที่ login อยู่ (ส่งให้ backend ใน header Authorization)
-async function getToken() {
-  const supabase = createClient();
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) throw new ApiError(401, "Please sign in again.");
-  return data.session.access_token;
-}
 
 // popup Write a review: เขียนรีวิวใหม่ หรือแก้/ลบรีวิวเดิมถ้าเคยรีวิวเกมนี้แล้ว
 export function WriteReviewModal({ initialGame, closeHref }: Props) {

@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Heart, MessageCircle, Star } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Heart, MessageCircle, Star } from "lucide-react";
 import { formatCompact } from "@/lib/format";
 import type { Review } from "@/types/review";
 
@@ -22,8 +23,8 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-// การ์ดรีวิว 1 อัน ในหน้า /reviews
-export function ReviewCard({ review }: { review: Review }) {
+// การ์ดรีวิว 1 อัน ในหน้า /reviews  (href = ลิงก์เปิด popup รีวิวเต็ม)
+export function ReviewCard({ review, href }: { review: Review; href: string }) {
   const name = review.display_name || review.username;
 
   return (
@@ -100,6 +101,9 @@ export function ReviewCard({ review }: { review: Review }) {
           <span className="flex items-center gap-1" aria-label={`${review.comment_count} comments`}>
             <MessageCircle className="size-3.5" /> {formatCompact(review.comment_count)}
           </span>
+          <Link href={href} scroll={false} className="flex items-center gap-1 text-text hover:text-accent">
+            Read full review <ArrowUpRight className="size-3" />
+          </Link>
         </div>
       </div>
     </article>

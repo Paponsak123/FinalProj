@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
+import { FullReviewModal } from "@/components/review/FullReviewModal";
 import { ReviewCard } from "@/components/review/ReviewCard";
 import { ReviewSidebar } from "@/components/review/ReviewSidebar";
 import { ReviewToolbar } from "@/components/review/ReviewToolbar";
 import { WriteReviewModal } from "@/components/review/WriteReviewModal";
 import { getGame } from "@/lib/api/games";
-import { getReviewOverview, getReviews } from "@/lib/api/reviews";
+import { getReview, getReviewOverview, getReviews } from "@/lib/api/reviews";
 import { formatNumber } from "@/lib/format";
 import {
+  fullReviewHref,
   monthAnchor,
   monthLabel,
+  parseReviewParam,
   parseReviewQuery,
   parseReviewsWrite,
   reviewsHref,
@@ -26,6 +29,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
   const params = await searchParams;
   const query = parseReviewQuery(params);
   const write = parseReviewsWrite(params); // ?write=new หรือ ?write=appid = เปิด popup เขียนรีวิว
+  const openReviewId = parseReviewParam(params); // ?review=id = เปิด popup รีวิวเต็ม
 
   // 1) ถามก่อนว่ามีรีวิวเดือนไหนบ้าง  2) ดึงรีวิวตั้งแต่เดือนสุดท้ายที่จะแสดง
   const overview = await getReviewOverview(query).catch((error) => {
@@ -62,6 +66,9 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
   if (selectedGame && !gameOptions.some((g) => g.appid === selectedGame.appid)) {
     gameOptions.push({ appid: selectedGame.appid, name: selectedGame.name, count: 0 });
   }
+
+  // รีวิวที่จะเปิดใน popup (หาไม่เจอ = ไม่เปิด)
+  const openReview = openReviewId ? await getReview(openReviewId).catch(() => null) : null;
 
   const hasFilters = Boolean(query.game || query.rating || query.year);
 
@@ -121,7 +128,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                       </span>
                     </div>
                     {(byMonth.get(m.month) ?? []).map((review) => (
-                      <ReviewCard key={review.id} review={review} />
+                      <ReviewCard key={review.id} review={review} href={fullReviewHref(query, review.id)} />
                     ))}
                   </section>
                 ))
@@ -141,6 +148,15 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
             <ReviewSidebar query={query} months={overview.months} trending={overview.trending} />
           </div>
         </div>
+      )}
+
+      {openReview && (
+        <FullReviewModal
+          key={openReview.id}
+          review={openReview}
+          closeHref={reviewsHref(query)}
+          editHref={reviewsWriteHref(query, openReview.appid)}
+        />
       )}
 
       {write && (

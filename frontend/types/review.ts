@@ -58,3 +58,24 @@ export type ReviewOverview = {
   years: number[];
   trending: { appid: number; name: string; cover_url: string | null; review_count: number }[];
 };
+
+// ---------- popup รีวิวเต็ม ----------
+
+// คอมเมนต์ใต้รีวิว (GET /api/reviews/:id/comments)
+export type ReviewComment = {
+  id: number;
+  review_id: number;
+  body: string;
+  created_at: string;
+  user_id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  like_count: number;
+};
+
+// ผลของการกด like / เลิก like
+export type LikeResult = { liked: boolean; like_count: number };
+
+// คนที่ login กด like อะไรไว้บ้างในรีวิวนี้ (GET /api/reviews/:id/likes/mine)
+export type MyLikes = { review: boolean; comments: number[] };

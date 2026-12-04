@@ -47,11 +47,24 @@ export function reviewsHref(query: ReviewQuery, changes: Partial<ReviewQuery> = 
   return qs ? `/reviews?${qs}` : "/reviews";
 }
 
-// ลิงก์เปิด popup Write a review บนหน้า /reviews (ไม่ระบุเกม = ให้ค้นหาเกมเอง)
-export function reviewsWriteHref(query: ReviewQuery) {
+// ลิงก์เปิด popup Write a review บนหน้า /reviews
+// ส่ง appid = เลือกเกมนั้นไว้ให้ (เช่นแก้รีวิวของตัวเอง), ไม่ส่ง = ใช้เกมที่กรองอยู่ หรือให้ค้นหาเอง
+export function reviewsWriteHref(query: ReviewQuery, appid?: number) {
   const params = toSearchParams(query);
-  params.set("write", query.game ? String(query.game) : "new");
+  params.set("write", String(appid ?? query.game ?? "new"));
   return `/reviews?${params}`;
+}
+
+// ลิงก์เปิด popup รีวิวเต็ม (?review=id) โดยยังอยู่ในหน้า /reviews เดิม
+export function fullReviewHref(query: ReviewQuery, id: number) {
+  const params = toSearchParams(query);
+  params.set("review", String(id));
+  return `/reviews?${params}`;
+}
+
+// อ่าน id รีวิวจาก ?review=123 (ไม่มีหรือไม่ถูกต้อง = null)
+export function parseReviewParam(params: SearchParams) {
+  return toInt(first(params.review), 1, Number.MAX_SAFE_INTEGER);
 }
 
 // ?write=new = เปิด popup แบบยังไม่เลือกเกม, ?write=123 = เลือกเกมนี้ไว้ให้
