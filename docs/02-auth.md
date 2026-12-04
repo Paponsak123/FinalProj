@@ -7,6 +7,8 @@
 - ลืมรหัสผ่าน: ขอรหัสทางอีเมล → ใส่รหัส → ตั้งรหัสผ่านใหม่
 - **ด่านกันหน้า (login wall)**: หน้าที่ต้อง login ถ้ายังไม่ login จะถูกพาไปหน้า Sign in แล้วกลับมาหน้าเดิมหลัง login
 - Backend เช็ก token ก่อนให้ทำสิ่งที่ต้อง login (เขียนรีวิว, like, คอมเมนต์)
+- Navbar: login แล้วเมนู **Players** เปลี่ยนเป็นชื่อของคนที่ login (สีเขียว ตัวหนา)
+- การ์ดรูปด้านซ้ายของหน้า Sign in / Sign up / ลืมรหัสผ่าน: ใช้ปกเกมยอดนิยมจริง สลับปกทุก 5 วินาที
 
 ระบบ login ใช้ **Supabase Auth** (ไม่ได้เก็บรหัสผ่านเอง)
 
@@ -18,6 +20,10 @@
 | `frontend/components/auth/VerifySignupCode.tsx` | ช่องใส่รหัส 6 หลักหลังสมัคร + ปุ่มส่งรหัสใหม่ |
 | `frontend/app/signin/page.tsx` | หน้า login |
 | `frontend/app/forgot-password/page.tsx` | ลืมรหัสผ่าน (2 ขั้น: อีเมล → รหัส + รหัสผ่านใหม่) |
+| `frontend/components/auth/AuthHero.tsx` | การ์ดรูปด้านซ้ายของหน้า Sign in / Sign up / ลืมรหัสผ่าน (สลับปกเกม) |
+| `frontend/lib/auth.ts` | `getCurrentUser()` คืนคนที่ login อยู่ (ฝั่ง server) |
+| `frontend/app/layout.tsx` | เรียก `getCurrentUser()` แล้วส่งชื่อเข้า Navbar |
+| `frontend/components/layout/Navbar.tsx` | Navbar (แสดงชื่อคนที่ login แทน Players) |
 | `frontend/app/auth/callback/route.ts` | รับลิงก์ที่กดจากอีเมล แล้วแลกเป็น session |
 | `frontend/proxy.ts` | ด่านกันหน้า ทำงานก่อนทุกหน้า |
 | `frontend/lib/safe-next.ts` | กันลิงก์ `?next=` ปลอมที่พาไปเว็บอื่น |
@@ -85,6 +91,31 @@ router.post("/api/reviews", requireLogin, async (req, res) => {
 ```
 
 `GET /api/me` คืนโปรไฟล์ของคนที่ login (ใช้แสดง "Reviewing as ..." และเช็กว่ารีวิว/คอมเมนต์ไหนเป็นของเรา)
+
+### Navbar แสดงชื่อคนที่ login
+
+```
+app/layout.tsx  (Server Component ทำงานทุกหน้า)
+   │ getCurrentUser()  →  getClaims() + อ่านตาราง profiles
+   ▼
+<Navbar userName={display_name ?? username} />    (ยังไม่ login = null)
+   ▼
+Navbar: เมนูสุดท้าย (ลิงก์ /players)
+   - login แล้ว  → แสดงชื่อ, สีเขียว (text-accent), ตัวหนา (font-bold), ขนาด 13px เท่าเมนูอื่น
+   - ยังไม่ login → แสดงคำว่า "Players" เหมือนเมนูอื่น
+```
+
+ชื่อยาวเกิน 160px จะถูกตัดเป็น "…"
+
+### การ์ดรูปด้านซ้ายหน้า Sign in — `AuthHero.tsx`
+
+1. ตอนเปิดหน้า ดึงเกมยอดนิยมจาก backend `GET /api/games?sort=popular` แล้วเลือก 6 เกมแรกที่มีปก
+2. `setInterval` เลื่อนไปเกมถัดไปทุก 5 วินาที (เกมสุดท้ายแล้ววนกลับเกมแรก)
+3. ปกทุกใบวางซ้อนกัน ใบที่เลือก `opacity-100` ใบอื่น `opacity-0` + `transition-opacity duration-1000` จึงค่อยๆ จางเปลี่ยนกัน
+4. ส่วน "In the spotlight" ด้านล่าง (ชื่อ, ปี, แนว, จำนวนรีวิว, ★) เปลี่ยนตามปกที่แสดงอยู่
+5. ปกใช้ไฟล์ `_2x` ของ Steam ผ่าน `lib/cover.ts` และ `<Image unoptimized>` ให้ภาพคม (ไฟล์ปกปกติได้แค่ 300×450)
+
+backend ไม่ทำงาน → ใช้รูปเดิม `public/images/auth-hero.jpg` และซ่อนส่วน "In the spotlight"
 
 ## เรื่องความปลอดภัย
 
