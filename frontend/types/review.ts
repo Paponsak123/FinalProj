@@ -36,3 +36,25 @@ export type Me = {
   display_name: string | null;
   avatar_url: string | null;
 };
+
+// ---------- หน้า /reviews ----------
+
+// loved = Most loved (like เยอะสุดก่อน), newest = All reviews (ใหม่สุดก่อน)
+export type ReviewSort = "loved" | "newest";
+
+// ค่าที่อ่านจาก URL ของหน้า /reviews
+export type ReviewQuery = {
+  game: number | null; // ?game=appid
+  rating: number | null; // ?rating=1-5
+  year: number | null; // ?year=2026
+  sort: ReviewSort; // ?sort=newest (ไม่ใส่ = loved)
+  months: number; // ?months=4 แสดงกี่เดือน (กด Load เพิ่มทีละเดือน)
+};
+
+// GET /api/reviews/overview
+export type ReviewOverview = {
+  months: { month: string; count: number }[]; // month = "2026-10"
+  games: { appid: number; name: string; count: number }[];
+  years: number[];
+  trending: { appid: number; name: string; cover_url: string | null; review_count: number }[];
+};
