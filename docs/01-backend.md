@@ -57,7 +57,7 @@ new Pool({
 | `review_likes` | ใคร like รีวิวไหน |
 | `comments` | คอมเมนต์ใต้รีวิว |
 | `comment_likes` | ใคร like คอมเมนต์ไหน |
-| `user_games` | เกมใน Steam ของผู้ใช้ + ชั่วโมงเล่น (รอฟีเจอร์เชื่อม Steam) |
+| `user_games` | เกมใน Steam ของผู้ใช้ + ชั่วโมงเล่น (เขียนตอนเชื่อม / sync Steam) |
 | `favorites` | Top 5 เกมโปรด (ยังไม่ได้ใช้) |
 
 Trigger สำคัญ
@@ -124,6 +124,10 @@ UPDATE reviews SET ... WHERE id = $1 AND user_id = $2
 | GET | `/api/reviews/:id/likes/mine` | ✅ | เรากด like อะไรไว้บ้าง | [06](06-full-review.md) |
 | POST / DELETE | `/api/reviews/:id/likes` | ✅ | like / เลิก like รีวิว | [06](06-full-review.md) |
 | POST / DELETE | `/api/comments/:id/likes` | ✅ | like / เลิก like คอมเมนต์ | [06](06-full-review.md) |
+| GET | `/api/steam` | ✅ | สถานะการเชื่อม Steam | [07](07-steam-connect.md) |
+| POST | `/api/steam/connect` | ✅ | ตรวจผล login Steam แล้วเชื่อม + ดึงเกม | [07](07-steam-connect.md) |
+| POST | `/api/steam/sync` | ✅ | ดึงเกมจาก Steam ใหม่ | [07](07-steam-connect.md) |
+| DELETE | `/api/steam` | ✅ | เลิกเชื่อม Steam | [07](07-steam-connect.md) |
 
 ## สคริปต์ดึงเกมจาก Steam — `scripts/seed-games.js`
 

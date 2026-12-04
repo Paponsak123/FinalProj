@@ -16,6 +16,7 @@ const gameRoutes = require("./routes/games");
 const reviewRoutes = require("./routes/reviews");
 const commentRoutes = require("./routes/comments");
 const userRoutes = require("./routes/users");
+const steamRoutes = require("./routes/steam");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -31,6 +32,7 @@ app.use(gameRoutes); // /api/games, /api/games/filters, /api/games/:appid
 app.use(reviewRoutes); // /api/reviews (GET, POST, PUT, DELETE)
 app.use(commentRoutes); // /api/reviews/:id/comments, /api/comments/:id, like ของรีวิว/คอมเมนต์
 app.use(userRoutes); // /api/me
+app.use(steamRoutes); // /api/steam, /api/steam/connect, /api/steam/sync
 
 // path ที่ไม่มีอยู่จริง
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
