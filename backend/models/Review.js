@@ -50,26 +50,38 @@ async function findMine(userId, appid) {
   return rows[0] ?? null;
 }
 
+// ชั่วโมงเล่นเกมนี้จาก Steam (ไม่เคยเล่น หรือยังไม่เชื่อม Steam = null)
+async function findSteamHours(userId, appid) {
+  const { rows } = await pool.query(
+    `SELECT ROUND(playtime_minutes / 60.0, 1)::float AS hours
+     FROM user_games
+     WHERE user_id = $1 AND appid = $2 AND playtime_minutes > 0`,
+    [userId, appid],
+  );
+  return rows[0]?.hours ?? null;
+}
+
 // CREATE: เขียนรีวิวใหม่ (user_id มาจาก token เสมอ ไม่รับจาก body)
 // is_verified และ hours_played จาก Steam ให้ trigger ใน database ตั้งให้
-async function create(userId, { appid, rating, body, hours_played, is_spoiler }) {
+async function create(userId, { appid, rating, body, is_spoiler }) {
   const { rows } = await pool.query(
-    `INSERT INTO reviews (user_id, appid, rating, body, hours_played, is_spoiler)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO reviews (user_id, appid, rating, body, is_spoiler)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
-    [userId, appid, rating, body, hours_played, is_spoiler],
+    [userId, appid, rating, body, is_spoiler],
   );
   return findById(rows[0].id);
 }
 
 // UPDATE: แก้รีวิว ได้เฉพาะของตัวเอง (WHERE user_id = คนที่ login)
-async function update(id, userId, { rating, body, hours_played, is_spoiler }) {
+// ล้าง hours_played ทิ้งก่อน แล้วให้ trigger ใส่ชั่วโมงล่าสุดจาก Steam ใหม่
+async function update(id, userId, { rating, body, is_spoiler }) {
   const { rows } = await pool.query(
     `UPDATE reviews
-     SET rating = $3, body = $4, hours_played = $5, is_spoiler = $6
+     SET rating = $3, body = $4, is_spoiler = $5, hours_played = NULL
      WHERE id = $1 AND user_id = $2
      RETURNING id`,
-    [id, userId, rating, body, hours_played, is_spoiler],
+    [id, userId, rating, body, is_spoiler],
   );
   return rows[0] ? findById(rows[0].id) : null; // null = ไม่มีรีวิวนี้ หรือไม่ใช่ของเรา
 }
@@ -83,4 +95,4 @@ async function remove(id, userId) {
   return rowCount > 0;
 }
 
-module.exports = { findAll, findById, findMine, create, update, remove };
+module.exports = { findAll, findById, findMine, findSteamHours, create, update, remove };

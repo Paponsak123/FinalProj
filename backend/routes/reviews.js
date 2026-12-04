@@ -22,7 +22,7 @@ router.get("/api/reviews", async (req, res) => {
 });
 
 // GET /api/reviews/mine?appid=123
-// รีวิวของฉันสำหรับเกมนี้ (ไม่มี = review: null)  ต้องอยู่ก่อน /:id
+// รีวิวของฉันสำหรับเกมนี้ (ไม่มี = review: null) + ชั่วโมงเล่นจาก Steam  ต้องอยู่ก่อน /:id
 router.get("/api/reviews/mine", requireLogin, async (req, res) => {
   const appid = toInt(req.query.appid, 1, 2147483647);
   if (!appid) {
@@ -30,8 +30,11 @@ router.get("/api/reviews/mine", requireLogin, async (req, res) => {
   }
 
   try {
-    const review = await Review.findMine(req.user.id, appid);
-    return res.json({ review });
+    const [review, steamHours] = await Promise.all([
+      Review.findMine(req.user.id, appid),
+      Review.findSteamHours(req.user.id, appid),
+    ]);
+    return res.json({ review, steam_hours: steamHours });
   } catch (error) {
     console.error("Load my review error:", error);
     return res.status(500).json({ error: "โหลดรีวิวไม่สำเร็จ" });
