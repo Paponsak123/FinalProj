@@ -54,3 +54,16 @@ export function gamesHref(query: GameQuery, changes: Partial<GameQuery> = {}) {
   const qs = toSearchParams({ ...query, ...changes }).toString();
   return qs ? `/games?${qs}` : "/games";
 }
+
+// ลิงก์เปิด popup Game detail ของเกมนี้ โดยยังอยู่ในหน้า /games เดิม (ตัวกรองไม่หาย)
+export function gameDetailHref(query: GameQuery, appid: number) {
+  const params = toSearchParams(query);
+  params.set("game", String(appid));
+  return `/games?${params}`;
+}
+
+// อ่าน appid ของเกมที่จะเปิด popup จาก ?game=123 (ไม่มีหรือไม่ถูกต้อง = null)
+export function parseGameParam(params: SearchParams) {
+  const appid = Number(first(params.game));
+  return Number.isInteger(appid) && appid > 0 ? appid : null;
+}

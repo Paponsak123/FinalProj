@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GameCard } from "@/components/game/GameCard";
+import { GameDetailModal } from "@/components/game/GameDetailModal";
 import { GameFilters } from "@/components/game/GameFilters";
 import { GameSearchSort } from "@/components/game/GameSearchSort";
 import { Pagination } from "@/components/game/Pagination";
 import { PeriodTabs } from "@/components/game/PeriodTabs";
-import { getGameFilterOptions, getGames } from "@/lib/api/games";
-import { parseGameQuery } from "@/lib/games-query";
+import { getGame, getGameFilterOptions, getGames } from "@/lib/api/games";
+import { gameDetailHref, gamesHref, parseGameParam, parseGameQuery } from "@/lib/games-query";
 
 export const metadata: Metadata = {
   title: "Games · Afterplay",
 };
 
 export default async function GamesPage({ searchParams }: PageProps<"/games">) {
-  const query = parseGameQuery(await searchParams);
+  const params = await searchParams;
+  const query = parseGameQuery(params);
+  const openAppid = parseGameParam(params); // ?game=123 = เปิด popup ของเกมนี้
 
   // ดึงรายการเกมและตัวเลือกตัวกรองจาก backend พร้อมกัน
   const result = await Promise.all([getGames(query), getGameFilterOptions()]).catch((error) => {
     console.error(error);
     return null;
   });
+
+  // ข้อมูลเกมที่จะแสดงใน popup (หาไม่เจอ = ไม่เปิด popup)
+  const openGame = openAppid ? await getGame(openAppid).catch(() => null) : null;
 
   return (
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pb-10 md:px-[72px]">
@@ -55,6 +61,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
                       game={game}
                       rank={(result[0].page - 1) * result[0].pageSize + i + 1}
                       period={query.period}
+                      href={gameDetailHref(query, game.appid)}
                     />
                   ))}
                 </div>
@@ -71,6 +78,8 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
           </section>
         </div>
       )}
+
+      {openGame && <GameDetailModal game={openGame} closeHref={gamesHref(query)} />}
     </main>
   );
 }

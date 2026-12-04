@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Gamepad2, Plus } from "lucide-react";
 import { formatCompact } from "@/lib/format";
 import type { GamePeriod, GameSummary } from "@/types/game";
@@ -7,6 +8,8 @@ type GameCardProps = {
   game: GameSummary;
   rank: number;
   period: GamePeriod;
+  // ลิงก์เปิด popup Game detail ของเกมนี้
+  href: string;
 };
 
 // ข้อความใต้การ์ด: จำนวนคนเล่นตามช่วงเวลาที่เลือก
@@ -19,7 +22,7 @@ function activityText(players: number, period: GamePeriod) {
     : "No plays in the last 2 weeks";
 }
 
-export function GameCard({ game, rank, period }: GameCardProps) {
+export function GameCard({ game, rank, period, href }: GameCardProps) {
   const meta = [game.release_year, game.genres[0]].filter(Boolean).join(" · ");
 
   return (
@@ -49,7 +52,15 @@ export function GameCard({ game, rank, period }: GameCardProps) {
           </div>
         )}
 
-        <span className="absolute top-2.5 left-2.5 flex h-7 w-[34px] items-center justify-center rounded-sm bg-bg/86 text-xs font-semibold text-accent">
+        {/* กดที่ปก = เปิด popup (ลิงก์คลุมทั้งปก อยู่ใต้ป้ายอันดับและปุ่ม +) */}
+        <Link
+          href={href}
+          scroll={false}
+          aria-label={`View details for ${game.name}`}
+          className="absolute inset-0"
+        />
+
+        <span className="pointer-events-none absolute top-2.5 left-2.5 flex h-7 w-[34px] items-center justify-center rounded-sm bg-bg/86 text-xs font-semibold text-accent">
           {String(rank).padStart(2, "0")}
         </span>
 
@@ -64,7 +75,9 @@ export function GameCard({ game, rank, period }: GameCardProps) {
       </div>
 
       <h3 className="truncate text-[13px] font-semibold" title={game.name}>
-        {game.name}
+        <Link href={href} scroll={false} className="hover:text-accent">
+          {game.name}
+        </Link>
       </h3>
 
       <div className="flex items-start justify-between gap-2 text-[11px]">

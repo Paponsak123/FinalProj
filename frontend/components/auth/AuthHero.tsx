@@ -3,14 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { apiGet } from "@/lib/api/client";
+import { sharpCover } from "@/lib/cover";
 import { formatCompact } from "@/lib/format";
 import type { GameList, GameSummary } from "@/types/game";
-
-// ปกปกติจาก Steam (library_600x900.jpg) จริงๆ ได้แค่ 300x450 ขยายเต็มการ์ดแล้วเบลอ
-// ไฟล์ที่ลงท้าย _2x ได้ 600x900 คมกว่า 2 เท่า จึงเปลี่ยนไปใช้ไฟล์นั้น
-function sharpCover(url: string) {
-  return url.replace("library_600x900.jpg", "library_600x900_2x.jpg");
-}
 
 // การ์ดรูปภาพด้านซ้ายของหน้า Sign in และ Sign up (ซ่อนบนจอเล็ก)
 // ดึงเกมยอดนิยมมา แล้วสลับปกเกมทุก 5 วินาที

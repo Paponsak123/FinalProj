@@ -12,6 +12,21 @@ export type GameSummary = {
   players: number;
 };
 
+// ข้อมูลเกมเดียว (GET /api/games/:appid) ใช้ใน popup Game detail
+export type GameDetail = {
+  appid: number;
+  name: string;
+  short_description: string | null;
+  cover_url: string | null;
+  header_url: string | null;
+  genres: string[];
+  release_year: number | null;
+  developer: string | null;
+  publisher: string | null;
+  review_count: number;
+  avg_rating: number | null;
+};
+
 export type GameList = {
   games: GameSummary[];
   total: number;
