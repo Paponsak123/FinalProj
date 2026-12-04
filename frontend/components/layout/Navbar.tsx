@@ -31,22 +31,24 @@ export function Navbar({ userName }: { userName: string | null }) {
         <nav className="hidden h-full gap-7 md:flex">
           {links.map((link) => {
             const isActive = pathname === link.href;
-            // ชื่อผู้ใช้ให้ตัวหนากว่าเมนูอื่น
+            // ชื่อผู้ใช้: ตัวหนาและสีเขียว ให้เด่นกว่าเมนูอื่น
             const isUserName = link.href === "/players" && userName !== null;
 
             // ความหนาตัวอักษร: ชื่อผู้ใช้ = หนาสุด, เมนูที่เปิดอยู่ = หนา, อื่นๆ = ปกติ
             const weight = isUserName ? "font-bold" : isActive ? "font-semibold" : "font-medium";
-            // ขนาดตัวอักษร: ชื่อผู้ใช้ใหญ่กว่าเมนูอื่น (16px กับ 13px)
-            const size = isUserName ? "text-base" : "text-[13px]";
+            // สีตัวอักษร: ชื่อผู้ใช้ = เขียว, เมนูที่เปิดอยู่ = ขาว, อื่นๆ = เทา
+            const color = isUserName
+              ? "text-accent hover:opacity-80"
+              : isActive
+                ? "text-text"
+                : "text-text-muted hover:text-text";
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex max-w-[160px] items-center ${size} ${weight} ${
-                  isActive
-                    ? "border-b-[3px] border-accent pt-[3px] text-text"
-                    : "text-text-muted hover:text-text"
+                className={`flex max-w-[160px] items-center text-[13px] ${weight} ${color} ${
+                  isActive ? "border-b-[3px] border-accent pt-[3px]" : ""
                 }`}
               >
                 <span className="truncate">{link.label}</span>
