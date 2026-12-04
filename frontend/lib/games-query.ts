@@ -67,3 +67,16 @@ export function parseGameParam(params: SearchParams) {
   const appid = Number(first(params.game));
   return Number.isInteger(appid) && appid > 0 ? appid : null;
 }
+
+// ลิงก์เปิด popup Write a review ของเกมนี้ บนหน้า /games เดิม
+export function writeReviewHref(query: GameQuery, appid: number) {
+  const params = toSearchParams(query);
+  params.set("write", String(appid));
+  return `/games?${params}`;
+}
+
+// อ่าน appid จาก ?write=123 (ไม่มีหรือไม่ถูกต้อง = null)
+export function parseWriteParam(params: SearchParams) {
+  const appid = Number(first(params.write));
+  return Number.isInteger(appid) && appid > 0 ? appid : null;
+}

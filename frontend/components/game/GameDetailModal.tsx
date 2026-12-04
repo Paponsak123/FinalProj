@@ -19,10 +19,12 @@ type Props = {
   game: GameDetail;
   // ลิงก์ของหน้า /games เดิม (ไม่มี ?game=) ใช้ตอนปิด popup
   closeHref: string;
+  // ลิงก์เปิด popup Write a review ของเกมนี้
+  writeHref: string;
 };
 
 // popup Game detail: เปิดเมื่อ URL มี ?game=123 ปิดแล้วกลับไปที่ closeHref
-export function GameDetailModal({ game, closeHref }: Props) {
+export function GameDetailModal({ game, closeHref, writeHref }: Props) {
   const router = useRouter();
 
   // กด X, กด Esc หรือกดพื้นที่ด้านนอก = ปิด popup
@@ -93,7 +95,8 @@ export function GameDetailModal({ game, closeHref }: Props) {
             {/* ปุ่ม: ไปเขียนรีวิวเกมนี้ / ดูรีวิวของเกมนี้ */}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <Link
-                href={`/reviews?write=1&game=${game.appid}`}
+                href={writeHref}
+                scroll={false}
                 className="flex h-11 items-center gap-2 rounded-sm border border-border px-4 text-[13px] font-semibold hover:border-accent"
               >
                 <Plus className="size-4" />

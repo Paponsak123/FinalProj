@@ -10,6 +10,8 @@ type GameCardProps = {
   period: GamePeriod;
   // ลิงก์เปิด popup Game detail ของเกมนี้
   href: string;
+  // ลิงก์เปิด popup Write a review ของเกมนี้ (ปุ่ม +)
+  writeHref: string;
 };
 
 // ข้อความใต้การ์ด: จำนวนคนเล่นตามช่วงเวลาที่เลือก
@@ -22,7 +24,7 @@ function activityText(players: number, period: GamePeriod) {
     : "No plays in the last 2 weeks";
 }
 
-export function GameCard({ game, rank, period, href }: GameCardProps) {
+export function GameCard({ game, rank, period, href, writeHref }: GameCardProps) {
   const meta = [game.release_year, game.genres[0]].filter(Boolean).join(" · ");
 
   return (
@@ -64,14 +66,15 @@ export function GameCard({ game, rank, period, href }: GameCardProps) {
           {String(rank).padStart(2, "0")}
         </span>
 
-        {/* TODO: เปิด popup Write a review โดยเลือกเกมนี้ไว้ */}
-        <button
-          type="button"
+        {/* ปุ่ม + = เปิด popup Write a review ของเกมนี้ */}
+        <Link
+          href={writeHref}
+          scroll={false}
           aria-label={`Review ${game.name}`}
           className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-sm border border-border bg-bg/86 hover:border-accent"
         >
           <Plus className="size-4" />
-        </button>
+        </Link>
       </div>
 
       <h3 className="truncate text-[13px] font-semibold" title={game.name}>
