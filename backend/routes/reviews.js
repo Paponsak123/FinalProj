@@ -3,21 +3,36 @@
 const express = require("express");
 const Review = require("../models/Review");
 const { requireLogin } = require("../middleware/auth");
-const { toInt, parseReviewBody } = require("../utils/validation");
+const { toInt, parseReviewBody, parseReviewQuery } = require("../utils/validation");
 
 const router = express.Router();
 
-// GET /api/reviews?appid=&page=
-// รีวิวล่าสุด (ใครก็ดูได้)
+// GET /api/reviews?appid=&rating=&year=&since=2026-10&sort=loved
+// รายการรีวิว (ใครก็ดูได้)
 router.get("/api/reviews", async (req, res) => {
   try {
-    const appid = toInt(req.query.appid, 1, 2147483647);
-    const page = toInt(req.query.page, 1, 10000) ?? 1;
-    const reviews = await Review.findAll({ appid, page });
-    return res.json({ reviews, page });
+    const reviews = await Review.findAll(parseReviewQuery(req.query));
+    return res.json({ reviews });
   } catch (error) {
     console.error("Load reviews error:", error);
     return res.status(500).json({ error: "โหลดรีวิวไม่สำเร็จ" });
+  }
+});
+
+// GET /api/reviews/overview?appid=&rating=&year=
+// ข้อมูลประกอบหน้า Reviews: เดือนที่มีรีวิว, ตัวเลือก dropdown, เกมที่คนพูดถึง  (ต้องอยู่ก่อน /:id)
+router.get("/api/reviews/overview", async (req, res) => {
+  try {
+    const filters = parseReviewQuery(req.query);
+    const [months, options, trending] = await Promise.all([
+      Review.countByMonth(filters),
+      Review.getFilterOptions(),
+      Review.findTrendingGames(),
+    ]);
+    return res.json({ months, ...options, trending });
+  } catch (error) {
+    console.error("Load review overview error:", error);
+    return res.status(500).json({ error: "โหลดข้อมูลหน้า Reviews ไม่สำเร็จ" });
   }
 });
 

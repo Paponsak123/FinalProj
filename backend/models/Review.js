@@ -14,23 +14,92 @@ const SELECT_REVIEW = `
   JOIN profiles p ON p.id = r.user_id
   JOIN games g    ON g.appid = r.appid`;
 
-const PAGE_SIZE = 10;
+// ลำดับการเรียงที่อนุญาต (รับจาก URL แต่ไม่เอาไปต่อ SQL ตรงๆ)
+// รีวิวถูกจัดกลุ่มตามเดือนเสมอ แล้วค่อยเรียงภายในเดือนนั้น
+const SORTS = {
+  loved: "like_count DESC, r.created_at DESC", // Most loved: like เยอะสุดก่อน
+  newest: "r.created_at DESC", // All reviews: ใหม่สุดก่อน
+};
 
-// READ: รีวิวล่าสุด (กรองตามเกมได้)
-async function findAll({ appid, page }) {
-  const values = [PAGE_SIZE, (page - 1) * PAGE_SIZE];
-  let where = "";
+const MAX_REVIEWS = 200; // กันดึงทีเดียวเยอะเกินไป
+
+// สร้าง WHERE จากตัวกรอง (ใช้ $n ทั้งหมด กัน SQL injection)
+function buildWhere({ appid, rating, year, since }, values) {
+  const clauses = [];
   if (appid) {
     values.push(appid);
-    where = `WHERE r.appid = $3`;
+    clauses.push(`r.appid = $${values.length}`);
   }
+  if (rating) {
+    values.push(rating);
+    clauses.push(`r.rating = $${values.length}`);
+  }
+  if (year) {
+    values.push(year);
+    clauses.push(`EXTRACT(YEAR FROM r.created_at) = $${values.length}`);
+  }
+  if (since) {
+    values.push(`${since}-01`); // since = "2026-10" = ตั้งแต่ต้นเดือนนั้น
+    clauses.push(`r.created_at >= $${values.length}::date`);
+  }
+  return clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+}
+
+// READ: รายการรีวิว (กรองตามเกม / ดาว / ปี / ตั้งแต่เดือนไหน)
+async function findAll({ appid, rating, year, since, sort }) {
+  const values = [];
+  const where = buildWhere({ appid, rating, year, since }, values);
+  values.push(MAX_REVIEWS);
 
   const { rows } = await pool.query(
     `${SELECT_REVIEW}
      ${where}
-     ORDER BY r.created_at DESC
-     LIMIT $1 OFFSET $2`,
+     ORDER BY date_trunc('month', r.created_at) DESC, ${SORTS[sort] ?? SORTS.newest}
+     LIMIT $${values.length}`,
     values,
+  );
+  return rows;
+}
+
+// เดือนที่มีรีวิว + จำนวนรีวิวในเดือนนั้น (ตามตัวกรองเดียวกัน) เช่น { month: "2026-10", count: 12 }
+async function countByMonth({ appid, rating, year }) {
+  const values = [];
+  const where = buildWhere({ appid, rating, year }, values);
+  const { rows } = await pool.query(
+    `SELECT to_char(date_trunc('month', r.created_at), 'YYYY-MM') AS month, COUNT(*)::int AS count
+     FROM reviews r
+     ${where}
+     GROUP BY 1
+     ORDER BY 1 DESC`,
+    values,
+  );
+  return rows;
+}
+
+// ตัวเลือกของ dropdown: เกมที่มีรีวิว และปีที่มีรีวิว
+async function getFilterOptions() {
+  const games = await pool.query(
+    `SELECT g.appid, g.name, COUNT(*)::int AS count
+     FROM reviews r JOIN games g ON g.appid = r.appid
+     GROUP BY g.appid, g.name
+     ORDER BY g.name`,
+  );
+  const years = await pool.query(
+    `SELECT DISTINCT EXTRACT(YEAR FROM created_at)::int AS year FROM reviews ORDER BY year DESC`,
+  );
+  return { games: games.rows, years: years.rows.map((row) => row.year) };
+}
+
+// เกมที่มีคนรีวิวเยอะสุดใน 30 วันล่าสุด (sidebar "Games getting people talking")
+async function findTrendingGames(limit = 3) {
+  const { rows } = await pool.query(
+    `SELECT g.appid, g.name, g.cover_url, COUNT(*)::int AS review_count
+     FROM reviews r JOIN games g ON g.appid = r.appid
+     WHERE r.created_at >= now() - interval '30 days'
+     GROUP BY g.appid, g.name, g.cover_url
+     ORDER BY review_count DESC, g.name
+     LIMIT $1`,
+    [limit],
   );
   return rows;
 }
@@ -95,4 +164,15 @@ async function remove(id, userId) {
   return rowCount > 0;
 }
 
-module.exports = { findAll, findById, findMine, findSteamHours, create, update, remove };
+module.exports = {
+  findAll,
+  countByMonth,
+  getFilterOptions,
+  findTrendingGames,
+  findById,
+  findMine,
+  findSteamHours,
+  create,
+  update,
+  remove,
+};

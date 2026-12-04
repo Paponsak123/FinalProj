@@ -50,4 +50,16 @@ function parseReviewBody(body, { requireAppid }) {
   };
 }
 
-module.exports = { toInt, parseGameQuery, parseReviewBody };
+// อ่านตัวกรองของ GET /api/reviews (ค่าไม่ถูกต้อง = ไม่กรอง)
+function parseReviewQuery(query) {
+  const since = /^\d{4}-(0[1-9]|1[0-2])$/.test(query.since ?? "") ? query.since : null; // เช่น "2026-10"
+  return {
+    appid: toInt(query.appid, 1, 2147483647),
+    rating: toInt(query.rating, 1, 5),
+    year: toInt(query.year, 1970, 2100),
+    since,
+    sort: query.sort === "loved" ? "loved" : "newest",
+  };
+}
+
+module.exports = { toInt, parseGameQuery, parseReviewBody, parseReviewQuery };
