@@ -6,8 +6,16 @@ import { GameFilters } from "@/components/game/GameFilters";
 import { GameSearchSort } from "@/components/game/GameSearchSort";
 import { Pagination } from "@/components/game/Pagination";
 import { PeriodTabs } from "@/components/game/PeriodTabs";
+import { WriteReviewModal } from "@/components/review/WriteReviewModal";
 import { getGame, getGameFilterOptions, getGames } from "@/lib/api/games";
-import { gameDetailHref, gamesHref, parseGameParam, parseGameQuery } from "@/lib/games-query";
+import {
+  gameDetailHref,
+  gamesHref,
+  parseGameParam,
+  parseGameQuery,
+  parseWriteParam,
+  writeReviewHref,
+} from "@/lib/games-query";
 
 export const metadata: Metadata = {
   title: "Games · Afterplay",
@@ -17,6 +25,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
   const params = await searchParams;
   const query = parseGameQuery(params);
   const openAppid = parseGameParam(params); // ?game=123 = เปิด popup ของเกมนี้
+  const writeAppid = parseWriteParam(params); // ?write=123 = เปิด popup เขียนรีวิวเกมนี้
 
   // ดึงรายการเกมและตัวเลือกตัวกรองจาก backend พร้อมกัน
   const result = await Promise.all([getGames(query), getGameFilterOptions()]).catch((error) => {
@@ -26,6 +35,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
 
   // ข้อมูลเกมที่จะแสดงใน popup (หาไม่เจอ = ไม่เปิด popup)
   const openGame = openAppid ? await getGame(openAppid).catch(() => null) : null;
+  const writeGame = writeAppid ? await getGame(writeAppid).catch(() => null) : null;
 
   return (
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pb-10 md:px-[72px]">
@@ -62,6 +72,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
                       rank={(result[0].page - 1) * result[0].pageSize + i + 1}
                       period={query.period}
                       href={gameDetailHref(query, game.appid)}
+                      writeHref={writeReviewHref(query, game.appid)}
                     />
                   ))}
                 </div>
@@ -79,7 +90,15 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
         </div>
       )}
 
-      {openGame && <GameDetailModal game={openGame} closeHref={gamesHref(query)} />}
+      {openGame && (
+        <GameDetailModal
+          game={openGame}
+          closeHref={gamesHref(query)}
+          writeHref={writeReviewHref(query, openGame.appid)}
+        />
+      )}
+
+      {writeGame && <WriteReviewModal initialGame={writeGame} closeHref={gamesHref(query)} />}
     </main>
   );
 }

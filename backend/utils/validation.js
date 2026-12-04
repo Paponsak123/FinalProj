@@ -28,4 +28,38 @@ function parseGameQuery(query) {
   };
 }
 
-module.exports = { toInt, parseGameQuery };
+// ตรวจข้อมูลรีวิวที่ส่งมากับ POST / PUT
+// (ไม่รับชั่วโมงเล่นจากฟอร์ม ชั่วโมงมาจาก Steam เท่านั้น)
+// คืน { data } ถ้าถูกต้อง หรือ { error } ถ้ามีอะไรผิด
+function parseReviewBody(body, { requireAppid }) {
+  const appid = toInt(body.appid, 1, 2147483647);
+  const rating = toInt(body.rating, 1, 5);
+  const text = typeof body.body === "string" ? body.body.trim() : "";
+
+  if (requireAppid && !appid) return { error: "กรุณาเลือกเกม" };
+  if (!rating) return { error: "กรุณาให้ดาว 1–5 ดวง" };
+  if (text.length < 1 || text.length > 5000) return { error: "รีวิวต้องยาว 1–5,000 ตัวอักษร" };
+
+  return {
+    data: {
+      appid,
+      rating,
+      body: text,
+      is_spoiler: body.is_spoiler === true,
+    },
+  };
+}
+
+// อ่านตัวกรองของ GET /api/reviews (ค่าไม่ถูกต้อง = ไม่กรอง)
+function parseReviewQuery(query) {
+  const since = /^\d{4}-(0[1-9]|1[0-2])$/.test(query.since ?? "") ? query.since : null; // เช่น "2026-10"
+  return {
+    appid: toInt(query.appid, 1, 2147483647),
+    rating: toInt(query.rating, 1, 5),
+    year: toInt(query.year, 1970, 2100),
+    since,
+    sort: query.sort === "loved" ? "loved" : "newest",
+  };
+}
+
+module.exports = { toInt, parseGameQuery, parseReviewBody, parseReviewQuery };
