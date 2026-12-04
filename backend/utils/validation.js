@@ -28,4 +28,31 @@ function parseGameQuery(query) {
   };
 }
 
-module.exports = { toInt, parseGameQuery };
+// ตรวจข้อมูลรีวิวที่ส่งมากับ POST / PUT
+// คืน { data } ถ้าถูกต้อง หรือ { error } ถ้ามีอะไรผิด
+function parseReviewBody(body, { requireAppid }) {
+  const appid = toInt(body.appid, 1, 2147483647);
+  const rating = toInt(body.rating, 1, 5);
+  const text = typeof body.body === "string" ? body.body.trim() : "";
+  const hasHours = body.hours_played !== undefined && body.hours_played !== null && body.hours_played !== "";
+  const hours = hasHours ? Number(body.hours_played) : null;
+
+  if (requireAppid && !appid) return { error: "กรุณาเลือกเกม" };
+  if (!rating) return { error: "กรุณาให้ดาว 1–5 ดวง" };
+  if (text.length < 1 || text.length > 5000) return { error: "รีวิวต้องยาว 1–5,000 ตัวอักษร" };
+  if (hasHours && !(Number.isFinite(hours) && hours >= 0 && hours <= 99999)) {
+    return { error: "ชั่วโมงเล่นไม่ถูกต้อง" };
+  }
+
+  return {
+    data: {
+      appid,
+      rating,
+      body: text,
+      hours_played: hours === null ? null : Math.round(hours * 10) / 10,
+      is_spoiler: body.is_spoiler === true,
+    },
+  };
+}
+
+module.exports = { toInt, parseGameQuery, parseReviewBody };

@@ -3,14 +3,18 @@
 // 1) โหลดค่าจาก .env ก่อนใช้งาน package อื่น
 require("dotenv").config({ quiet: true });
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("Missing DATABASE_URL in .env");
+for (const name of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]) {
+  if (!process.env[name]) {
+    throw new Error(`Missing ${name} in .env`);
+  }
 }
 
 const express = require("express");
 const cors = require("cors");
 
 const gameRoutes = require("./routes/games");
+const reviewRoutes = require("./routes/reviews");
+const userRoutes = require("./routes/users");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -23,6 +27,8 @@ app.use(express.json());
 // 3) routes
 app.get("/api", (req, res) => res.json({ ok: true, name: "Afterplay API" }));
 app.use(gameRoutes); // /api/games, /api/games/filters, /api/games/:appid
+app.use(reviewRoutes); // /api/reviews (GET, POST, PUT, DELETE)
+app.use(userRoutes); // /api/me
 
 // path ที่ไม่มีอยู่จริง
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
