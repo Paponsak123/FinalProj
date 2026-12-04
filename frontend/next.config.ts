@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "shared.akamai.steamstatic.com" },
       { protocol: "https", hostname: "cdn.akamai.steamstatic.com" },
       { protocol: "https", hostname: "*.supabase.co" },
+      // avatar จาก Steam (หน้า Settings)
+      { protocol: "https", hostname: "**.steamstatic.com" },
     ],
   },
   turbopack: {

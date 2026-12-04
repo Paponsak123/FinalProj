@@ -84,7 +84,7 @@ popup ใช้ query param ใน URL (`?game=123`) จะได้กด back 
 ### ฟีเจอร์ในแต่ละหน้า
 - **ทุกหน้า:**
   - Navbar: โลโก้, Discover, Games, Reviews, Players, ช่องค้นหา "Find a game…"
-  - เมนู Players: ใน Figma กดแล้วไปหน้า Profile จึงให้ลิงก์ไปโปรไฟล์ตัวเอง
+  - เมนู Players: ใน Figma กดแล้วไปหน้า Profile จึงให้ลิงก์ไปโปรไฟล์ตัวเอง และตอน login แล้วแสดงชื่อผู้ใช้ (`display_name`) สีเขียว ตัวหนา แทนคำว่า Players
   - ช่องค้นหาใน Navbar: พิมพ์แล้วกด Enter ไปที่ `/games?q=...` (ไม่ทำ ⌘K)
   - ตอนยังไม่ login เมนู Games, Reviews, Players และช่องค้นหายังแสดงอยู่ แต่กดแล้วไป `/signin`
   - ❗ ดีไซน์ยังไม่มีปุ่ม Sign in / avatar ใน Navbar ต้องเพิ่มเอง

@@ -313,12 +313,12 @@ export default function PlayerProfilePage() {
           >
             Wishlist
           </button>
-          <button
-            type="button"
+          <Link
+            href="/settings"
             className="flex h-full shrink-0 items-center text-xs font-medium text-zinc-400 transition hover:text-stone-100"
           >
             Settings
-          </button>
+          </Link>
         </nav>
 
         {/* Main Content */}
