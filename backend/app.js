@@ -14,6 +14,7 @@ const cors = require("cors");
 
 const gameRoutes = require("./routes/games");
 const reviewRoutes = require("./routes/reviews");
+const commentRoutes = require("./routes/comments");
 const userRoutes = require("./routes/users");
 
 const app = express();
@@ -28,6 +29,7 @@ app.use(express.json());
 app.get("/api", (req, res) => res.json({ ok: true, name: "Afterplay API" }));
 app.use(gameRoutes); // /api/games, /api/games/filters, /api/games/:appid
 app.use(reviewRoutes); // /api/reviews (GET, POST, PUT, DELETE)
+app.use(commentRoutes); // /api/reviews/:id/comments, /api/comments/:id, like ของรีวิว/คอมเมนต์
 app.use(userRoutes); // /api/me
 
 // path ที่ไม่มีอยู่จริง
