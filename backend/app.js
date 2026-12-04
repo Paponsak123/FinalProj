@@ -23,7 +23,9 @@ const PORT = Number(process.env.PORT) || 4000;
 
 // 2) middleware
 // ให้เว็บ frontend (Next.js) เรียก API นี้จากเบราว์เซอร์ได้
-app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:3000" }));
+// ตัด / ท้ายออก: เบราว์เซอร์ส่ง origin มาแบบไม่มี / ถ้าใน .env ใส่ "http://localhost:3000/" จะโดน CORS บล็อก
+const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+app.use(cors({ origin: frontendOrigin }));
 app.use(express.json());
 
 // 3) routes
