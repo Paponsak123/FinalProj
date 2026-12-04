@@ -36,12 +36,14 @@ export function Navbar({ userName }: { userName: string | null }) {
 
             // ความหนาตัวอักษร: ชื่อผู้ใช้ = หนาสุด, เมนูที่เปิดอยู่ = หนา, อื่นๆ = ปกติ
             const weight = isUserName ? "font-bold" : isActive ? "font-semibold" : "font-medium";
+            // ขนาดตัวอักษร: ชื่อผู้ใช้ใหญ่กว่าเมนูอื่น (16px กับ 13px)
+            const size = isUserName ? "text-base" : "text-[13px]";
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex max-w-[160px] items-center text-[13px] ${weight} ${
+                className={`flex max-w-[160px] items-center ${size} ${weight} ${
                   isActive
                     ? "border-b-[3px] border-accent pt-[3px] text-text"
                     : "text-text-muted hover:text-text"
