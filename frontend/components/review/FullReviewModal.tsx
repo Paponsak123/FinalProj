@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Heart, MessageCircle, Pencil, Star, X } from "lucide-react";
 import { Dialog, DialogClose, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import { VerifiedBadge } from "@/components/review/VerifiedBadge";
 import { ApiError } from "@/lib/api/client";
 import {
   createComment,
@@ -214,10 +215,13 @@ export function FullReviewModal({ review, closeHref, editHref }: Props) {
                 <Avatar url={review.avatar_url} name={review.username} size={40} />
                 <div className="flex flex-col gap-1">
                   <span className="text-[13px] font-semibold">{author}</span>
-                  <span className="text-[11px] text-text-muted">
-                    reviewed
-                    {review.hours_played !== null &&
-                      ` • ${review.hours_played.toLocaleString("en-US")} hrs played`}
+                  <span className="flex flex-wrap items-center gap-2 text-[11px] text-text-muted">
+                    <span>
+                      reviewed
+                      {review.hours_played !== null &&
+                        ` • ${review.hours_played.toLocaleString("en-US")} hrs played`}
+                    </span>
+                    {review.is_verified && <VerifiedBadge />}
                   </span>
                 </div>
               </div>

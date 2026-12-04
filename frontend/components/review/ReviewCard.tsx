@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Heart, MessageCircle, Star } from "lucide-react";
+import { VerifiedBadge } from "@/components/review/VerifiedBadge";
 import { formatCompact } from "@/lib/format";
 import type { Review } from "@/types/review";
 
@@ -56,10 +57,9 @@ export function ReviewCard({ review, href }: { review: Review; href: string }) {
             <span className="truncate text-[11px] font-semibold text-text">{name}</span>
             <span>reviewed</span>
             {review.hours_played !== null && (
-              <span title={review.is_verified ? "Verified from Steam" : undefined}>
-                • {review.hours_played.toLocaleString("en-US")} hrs
-              </span>
+              <span className="shrink-0">• {review.hours_played.toLocaleString("en-US")} hrs</span>
             )}
+            {review.is_verified && <VerifiedBadge />}
           </div>
           <time dateTime={review.created_at} className="shrink-0">
             {shortDate(review.created_at)}
