@@ -4,18 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Asterisk, Search } from "lucide-react";
 
-// เมนูทั้งหมดใน Navbar (ยังไม่ login กดแล้ว proxy.ts จะพาไปหน้า Sign in เอง)
-// Players = หน้า Profile ตาม Figma
-const links = [
-  { label: "Discover", href: "/" },
-  { label: "Games", href: "/games" },
-  { label: "Reviews", href: "/reviews" },
-  { label: "Players", href: "/players" },
-];
-
-export function Navbar() {
+// userName = ชื่อของคนที่ login อยู่ (ยังไม่ login = null)
+export function Navbar({ userName }: { userName: string | null }) {
   // path ของหน้าที่เปิดอยู่ เช่น "/games" ใช้เช็กว่าเมนูไหนต้องไฮไลต์
   const pathname = usePathname();
+
+  // เมนูทั้งหมดใน Navbar (ยังไม่ login กดแล้ว proxy.ts จะพาไปหน้า Sign in เอง)
+  // เมนูสุดท้ายคือหน้า Profile: login แล้วแสดงชื่อผู้ใช้แทนคำว่า Players
+  const links = [
+    { label: "Discover", href: "/" },
+    { label: "Games", href: "/games" },
+    { label: "Reviews", href: "/reviews" },
+    { label: userName ?? "Players", href: "/players" },
+  ];
 
   return (
     <header className="border-b border-border bg-bg">
@@ -30,18 +31,23 @@ export function Navbar() {
         <nav className="hidden h-full gap-7 md:flex">
           {links.map((link) => {
             const isActive = pathname === link.href;
+            // ชื่อผู้ใช้ให้ตัวหนากว่าเมนูอื่น
+            const isUserName = link.href === "/players" && userName !== null;
+
+            // ความหนาตัวอักษร: ชื่อผู้ใช้ = หนาสุด, เมนูที่เปิดอยู่ = หนา, อื่นๆ = ปกติ
+            const weight = isUserName ? "font-bold" : isActive ? "font-semibold" : "font-medium";
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={
+                className={`flex max-w-[160px] items-center text-[13px] ${weight} ${
                   isActive
-                    ? "flex items-center border-b-[3px] border-accent pt-[3px] text-[13px] font-semibold text-text"
-                    : "flex items-center text-[13px] font-medium text-text-muted hover:text-text"
-                }
+                    ? "border-b-[3px] border-accent pt-[3px] text-text"
+                    : "text-text-muted hover:text-text"
+                }`}
               >
-                {link.label}
+                <span className="truncate">{link.label}</span>
               </Link>
             );
           })}
