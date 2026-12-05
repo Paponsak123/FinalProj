@@ -1,97 +1,126 @@
+"use client";
+
 import Link from "next/link";
 import { RecentlyPlayedGame } from "@/types/player";
 
-export function RecentlyPlayedSection({
-  username,
-  totalGamesCount,
-  recentTwoWeeksHours,
-  games,
-}: {
+interface RecentlyPlayedSectionProps {
   username: string;
   totalGamesCount: number;
   recentTwoWeeksHours: string;
   games: RecentlyPlayedGame[];
-}) {
-  const renderStars = (rating: number | null) => {
-    if (!rating) return <span className="text-zinc-600">Not rated</span>;
-    return "★".repeat(rating) + "☆".repeat(5 - rating);
-  };
+  hasSteam: boolean;
+  isOwner?: boolean;
+  mode?: "overview" | "all";
+}
+
+export function RecentlyPlayedSection({
+  totalGamesCount,
+  recentTwoWeeksHours,
+  games,
+  hasSteam,
+  isOwner = false,
+  mode = "overview",
+}: RecentlyPlayedSectionProps) {
+  const isOverview = mode === "overview";
+  const displayedGames = isOverview ? games.slice(0, 6) : games;
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex items-end justify-between">
-        <div className="flex flex-col gap-2">
-          <span className="text-[10px] font-semibold tracking-wider text-lime-300">
-            BACK IN THESE WORLDS
-          </span>
-          <h2 className="font-['Space_Grotesk'] text-3xl font-bold text-stone-100">
-            Recently played
+    <section className="flex flex-col gap-5">
+      {/* Header (ไม่มีปุ่ม All X games → แล้ว) */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] font-semibold tracking-wider text-lime-300">
+          {isOverview ? "RECENTLY PLAYED" : "PLAYER GAMES"}
+        </span>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h2 className="font-['Space_Grotesk'] text-2xl font-bold text-stone-100">
+            {isOverview
+              ? "Recent activity"
+              : `All games (${totalGamesCount})`}
           </h2>
+          {hasSteam && (
+            <span className="text-xs text-zinc-500">
+              {recentTwoWeeksHours} past 2 weeks
+            </span>
+          )}
         </div>
-
-        <Link
-          href={`/players/${username}/games`}
-          className="inline-flex items-center gap-2 pb-1 text-xs text-zinc-400 transition hover:text-stone-100"
-        >
-          <span>All {totalGamesCount} games</span>
-          <span className="text-lime-300">→</span>
-        </Link>
       </div>
 
-      {games.length === 0 ? (
-        <div className="rounded-[10px] border border-gray-800 bg-zinc-900 p-6 text-xs text-zinc-400">
-          ยังไม่มีข้อมูลเกมที่เล่นจาก Steam
+      {/* กรณียังไม่ได้เชื่อม Steam */}
+      {!hasSteam ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[10px] border border-gray-800 bg-zinc-900 p-10 text-center">
+          <p className="text-xs font-medium text-zinc-400">
+            เชื่อม Steam เพื่อดูข้อมูลส่วนนี้
+          </p>
+          {isOwner && (
+            <Link
+              href="/settings"
+              className="inline-flex h-9 items-center rounded-[5px] bg-lime-300 px-4 text-xs font-semibold text-stone-900 transition hover:bg-lime-200"
+            >
+              ไปหน้า Settings เพื่อเชื่อม Steam
+            </Link>
+          )}
+        </div>
+      ) : displayedGames.length === 0 ? (
+        <div className="rounded-[10px] border border-gray-800 bg-zinc-900 p-8 text-center text-xs text-zinc-400">
+          {isOverview
+            ? "ยังไม่มีประวัติการเล่นเกมล่าสุด"
+            : "ยังไม่มีข้อมูลเกมในคลัง Steam"}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {games.map((game) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {displayedGames.map((game) => (
             <Link
               key={game.appid}
               href={`/games/${game.appid}`}
-              className="flex items-start gap-4 rounded-[10px] border border-gray-800 bg-zinc-900 p-4 transition hover:border-zinc-700"
+              className="group flex items-center gap-4 rounded-[10px] border border-gray-800 bg-zinc-900 p-3.5 transition hover:border-zinc-600"
             >
-              <div className="relative h-32 w-20 shrink-0 overflow-hidden rounded-[5px] border border-white/10">
+              {/* Cover */}
+              <div className="h-20 w-14 shrink-0 overflow-hidden rounded-[6px] border border-white/10 bg-neutral-800">
                 <img
-                  src={game.image || "https://placehold.co/82x122"}
+                  src={game.image || "https://placehold.co/96x136"}
                   alt={game.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/0 to-black/90" />
               </div>
 
-              <div className="flex flex-1 flex-col gap-2.5">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span
-                    className={`font-medium ${
-                      game.is_active ? "text-lime-300" : "text-zinc-400"
-                    }`}
-                  >
-                    {game.status}
-                  </span>
-                  <span className="text-zinc-500">{game.last_played ?? "-"}</span>
-                </div>
-
-                <h3 className="line-clamp-1 text-xs font-semibold leading-4 text-stone-100">
+              {/* Info */}
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <h3 className="truncate font-['Space_Grotesk'] text-sm font-bold text-stone-100 transition group-hover:text-lime-300">
                   {game.title}
                 </h3>
 
-                <span className="text-xs text-lime-300">
-                  {renderStars(game.rating)}
-                </span>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-medium ${
+                      game.is_active ? "text-lime-300" : "text-zinc-400"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        game.is_active ? "bg-lime-300" : "bg-zinc-600"
+                      }`}
+                    />
+                    {game.status}
+                  </span>
 
-                <p className="text-xs text-zinc-400">
-                  {game.total_hours} hrs total · {game.recent_hours} hrs recently
-                </p>
+                  {game.last_played && (
+                    <span className="text-zinc-500">· {game.last_played}</span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                  <span>{game.total_hours} hrs total</span>
+                  {game.rating !== null && (
+                    <span className="font-medium text-lime-300">
+                      ★ {game.rating}
+                    </span>
+                  )}
+                </div>
               </div>
             </Link>
           ))}
         </div>
       )}
-
-      <p className="text-xs text-zinc-500">
-        {recentTwoWeeksHours} played in the last 2 weeks · Playtime imported from
-        Steam
-      </p>
     </section>
   );
 }

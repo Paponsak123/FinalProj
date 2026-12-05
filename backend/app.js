@@ -27,8 +27,8 @@ const PORT = Number(process.env.PORT) || 4000;
 // ให้เว็บ frontend (Next.js) เรียก API นี้จากเบราว์เซอร์ได้
 // ตัด / ท้ายออก: เบราว์เซอร์ส่ง origin มาแบบไม่มี / ถ้าใน .env ใส่ "http://localhost:3000/" จะโดน CORS บล็อก
 const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
-app.use(cors({ origin: frontendOrigin }));
-app.use(express.json());
+app.use(cors({ origin: frontendOrigin, credentials: true }));
+app.use(express.json({ limit: "5mb" }));
 
 // 3) routes
 app.get("/api", (req, res) => res.json({ ok: true, name: "Afterplay API" }));

@@ -95,6 +95,27 @@ create table public.user_games (
   primary key (user_id, appid)
 );
 
+create table if not exists public.follows (
+  follower_id  uuid references public.profiles on delete cascade,
+  following_id uuid references public.profiles on delete cascade,
+  created_at   timestamptz not null default now(),
+  primary key (follower_id, following_id),
+  check (follower_id <> following_id)
+);
+
+grant select on public.follows to anon, authenticated;
+grant insert, delete on public.follows to authenticated;
+
+alter table public.follows enable row level security;
+
+create policy "follows are public" on public.follows
+  for select to anon, authenticated using (true);
+create policy "users follow others" on public.follows
+  for insert to authenticated with check ((select auth.uid()) = follower_id);
+create policy "users unfollow others" on public.follows
+  for delete to authenticated using ((select auth.uid()) = follower_id);
+
+
 -- =========================================================
 -- Indexes
 -- =========================================================
