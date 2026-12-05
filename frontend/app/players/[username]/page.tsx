@@ -13,7 +13,8 @@ async function getPlayerByUsername(
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     });
     if (!res.ok) return null;
-    return res.json();
+    const data = await res.json();
+    return data?.username ? data : data?.profile ?? data?.data ?? null;
   } catch {
     return null;
   }
@@ -42,7 +43,7 @@ export default async function PlayerDynamicPage({
     getCurrentUser(),
   ]);
 
-  if (!profile) {
+  if (!profile || !profile.username) {
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-neutral-900 px-6 text-center text-stone-100">
         <h1 className="font-['Space_Grotesk'] text-2xl font-bold">
@@ -57,19 +58,21 @@ export default async function PlayerDynamicPage({
       currentUser.username.toLowerCase() === profile.username.toLowerCase()
   );
 
-  const validTabs: TabType[] = ["overview", "games", "reviews", "wishlist"];
+  const validTabs: TabType[] = ["overview", "games", "reviews"];
   const initialTab: TabType = validTabs.includes(query.tab as TabType)
     ? (query.tab as TabType)
     : "overview";
 
+  const reviewsList = profile.recent_reviews ?? [];
+
   const reviewId = query.review ? Number(query.review) : null;
   const activeReview = reviewId
-    ? profile.recent_reviews.find((r) => Number(r.id) === reviewId) ?? null
+    ? reviewsList.find((r) => Number(r.id) === reviewId) ?? null
     : null;
 
   const editId = query.edit ? Number(query.edit) : null;
   const editingReview = editId
-    ? profile.recent_reviews.find((r) => Number(r.id) === editId) ?? null
+    ? reviewsList.find((r) => Number(r.id) === editId) ?? null
     : null;
 
   return (

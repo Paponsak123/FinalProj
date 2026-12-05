@@ -11,7 +11,7 @@ import { RecentReviewsSection } from "./RecentReviewsSection";
 import { FullReviewModal } from "@/components/review/FullReviewModal";
 import { WriteReviewModal, type ReviewGame } from "@/components/review/WriteReviewModal";
 
-export type TabType = "overview" | "games" | "reviews" | "wishlist";
+export type TabType = "overview" | "games" | "reviews";
 
 function toFriendReview(r: PlayerReview): Review {
   return {
@@ -82,33 +82,31 @@ export function PlayerProfileView({
 
         {/* Sub-Navigation Tabs */}
         <nav className="flex h-14 items-center gap-8 overflow-x-auto border-b border-gray-800 px-6 md:px-16">
-          {(["overview", "games", "reviews", "wishlist"] as TabType[]).map(
-            (tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`relative flex h-full shrink-0 items-center gap-1.5 text-xs capitalize transition ${
-                  activeTab === tab
-                    ? "font-semibold text-stone-100"
-                    : "font-medium text-zinc-400 hover:text-stone-100"
-                }`}
-              >
-                <span>{tab}</span>
-                {tab === "games" && (
-                  <span className="text-zinc-500">
-                    {profile.stats.games_played}
-                  </span>
-                )}
-                {tab === "reviews" && (
-                  <span className="text-zinc-500">{profile.stats.reviews}</span>
-                )}
-                {activeTab === tab && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-lime-300" />
-                )}
-              </button>
-            )
-          )}
+          {(["overview", "games", "reviews"] as TabType[]).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`relative flex h-full shrink-0 items-center gap-1.5 text-xs capitalize transition ${
+                activeTab === tab
+                  ? "font-semibold text-stone-100"
+                  : "font-medium text-zinc-400 hover:text-stone-100"
+              }`}
+            >
+              <span>{tab}</span>
+              {tab === "games" && (
+                <span className="text-zinc-500">
+                  {profile.stats.games_played}
+                </span>
+              )}
+              {tab === "reviews" && (
+                <span className="text-zinc-500">{profile.stats.reviews}</span>
+              )}
+              {activeTab === tab && (
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-lime-300" />
+              )}
+            </button>
+          ))}
 
           {/* แสดงแท็บ Settings เฉพาะเจ้าของโปรไฟล์ */}
           {profile.is_owner && (
@@ -169,16 +167,10 @@ export function PlayerProfileView({
               mode="all"
             />
           )}
-
-          {activeTab === "wishlist" && (
-            <div className="rounded-[10px] border border-gray-800 bg-zinc-900 p-8 text-center text-xs text-zinc-400">
-              ยังไม่มีรายการเกมใน Wishlist
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Popup อ่านรีวิวเต็มของเพื่อน */}
+      {/* Popup อ่านรีวิวเต็ม */}
       {activeReview && (
         <FullReviewModal
           review={toFriendReview(activeReview)}
@@ -187,7 +179,7 @@ export function PlayerProfileView({
         />
       )}
 
-      {/* Popup แก้ไขรีวิวของเพื่อน */}
+      {/* Popup แก้ไขรีวิว */}
       {editingReview && (
         <WriteReviewModal
           initialGame={toReviewGame(editingReview)}
