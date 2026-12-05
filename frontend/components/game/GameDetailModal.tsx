@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { MessageCircle, Plus, X } from "lucide-react";
+import { MessageCircle, Pencil, X } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -99,8 +99,8 @@ export function GameDetailModal({ game, closeHref, writeHref }: Props) {
                 scroll={false}
                 className="flex h-11 items-center gap-2 rounded-sm border border-border px-4 text-[13px] font-semibold hover:border-accent"
               >
-                <Plus className="size-4" />
-                Add to my games
+                <Pencil className="size-4" />
+                Write a review
               </Link>
               <Link
                 href={`/reviews?game=${game.appid}`}
