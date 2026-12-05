@@ -25,7 +25,7 @@ popup มี
 | จาก | URL |
 |---|---|
 | ปุ่ม **+** บนการ์ดเกม (หน้า Games) | `/games?write=1245620` |
-| ปุ่ม **Add to my games** ใน popup Game detail | `/games?write=1245620` |
+| ปุ่ม **Write a review** ใน popup Game detail | `/games?write=1245620` |
 | ปุ่ม **Write a review** หน้า Reviews | `/reviews?write=new` (ให้ค้นหาเกมเอง) หรือ `?write=appid` |
 | ปุ่ม **Edit** ในรีวิวเต็มของตัวเอง | `/reviews?write=appid` |
 

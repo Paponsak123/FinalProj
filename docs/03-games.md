@@ -90,7 +90,7 @@ LIMIT 8 OFFSET (page - 1) * 8
 ```
 
 ข้างใน popup: ปก, ชื่อ, ★ คะแนน, About the game, Developer / Publisher / แนว / ปี และปุ่ม
-- **Add to my games** → เปิด popup เขียนรีวิวเกมนี้ (`?write=appid`) ดู [04-write-review.md](04-write-review.md)
+- **Write a review** (ใน Figma ชื่อ Add to my games) → เปิด popup เขียนรีวิวเกมนี้ (`?write=appid`) ดู [04-write-review.md](04-write-review.md)
 - **View reviews (n)** → ไปหน้า `/reviews?game=appid` ดู [05-reviews-page.md](05-reviews-page.md)
 
 ### 4. ปกเกม
