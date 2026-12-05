@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CommunityReview, FeaturedPlayer } from "@/types/discover";
+import { ShelfActionMenu } from "./ShelfActionMenu";
 
 export function CommunitySection({
   reviews,
@@ -125,7 +126,7 @@ export function CommunitySection({
               <span className="text-[10px] font-semibold tracking-wider text-lime-300">
                 A SHELF SAYS A LOT
               </span>
-              <span className="text-xs text-zinc-400">•••</span>
+              <ShelfActionMenu username={featuredPlayer.username} />
             </div>
 
             <div className="flex items-center justify-between gap-3">
