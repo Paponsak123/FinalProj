@@ -47,7 +47,7 @@ export function CommunitySection({
                 className="flex flex-col gap-5 rounded-[10px] border border-gray-800 bg-zinc-900 p-5 sm:flex-row sm:items-center"
               >
                 <Link
-                  href={`/games/${review.appid}`}
+                  href={`/games?game=${review.appid}`}
                   className="relative h-40 w-28 shrink-0 overflow-hidden rounded-[5px] border border-white/10"
                 >
                   <img
@@ -107,7 +107,7 @@ export function CommunitySection({
                     <span className="text-zinc-400">♥ {review.likes}</span>
                     <span className="text-zinc-400">💬 {review.comments}</span>
                     <Link
-                      href={`/reviews/${review.id}`}
+                      href={`/reviews?review=${review.id}`}
                       className="font-medium text-stone-100 hover:text-lime-300"
                     >
                       Read full review ↗
@@ -187,7 +187,7 @@ export function CommunitySection({
                   {featuredPlayer.favorites.map((fav) => (
                     <Link
                       key={fav.appid}
-                      href={`/games/${fav.appid}`}
+                      href={`/games?game=${fav.appid}`}
                       className="h-28 overflow-hidden rounded-[5px] border border-white/10"
                     >
                       <img

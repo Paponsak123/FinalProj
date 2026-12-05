@@ -80,7 +80,7 @@ export function PlayerProfileView({
       <div className="mx-auto w-full max-w-[1440px]">
         <ProfileHero profile={profile} accessToken={accessToken} />
 
-        {/* Sub-Navigation Tabs 5 แท็บ */}
+        {/* Sub-Navigation Tabs */}
         <nav className="flex h-14 items-center gap-8 overflow-x-auto border-b border-gray-800 px-6 md:px-16">
           {(["overview", "games", "reviews", "wishlist"] as TabType[]).map(
             (tab) => (
@@ -110,12 +110,15 @@ export function PlayerProfileView({
             )
           )}
 
-          <Link
-            href="/settings"
-            className="flex h-full shrink-0 items-center text-xs font-medium text-zinc-400 transition hover:text-stone-100"
-          >
-            Settings
-          </Link>
+          {/* แสดงแท็บ Settings เฉพาะเจ้าของโปรไฟล์ */}
+          {profile.is_owner && (
+            <Link
+              href="/settings"
+              className="flex h-full shrink-0 items-center text-xs font-medium text-zinc-400 transition hover:text-stone-100"
+            >
+              Settings
+            </Link>
+          )}
         </nav>
 
         {/* Main Content */}

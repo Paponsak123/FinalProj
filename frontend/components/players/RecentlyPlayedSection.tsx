@@ -26,7 +26,7 @@ export function RecentlyPlayedSection({
 
   return (
     <section className="flex flex-col gap-5">
-      {/* Header (ไม่มีปุ่ม All X games → แล้ว) */}
+      {/* Header */}
       <div className="flex flex-col gap-1">
         <span className="text-[10px] font-semibold tracking-wider text-lime-300">
           {isOverview ? "RECENTLY PLAYED" : "PLAYER GAMES"}
@@ -45,11 +45,13 @@ export function RecentlyPlayedSection({
         </div>
       </div>
 
-      {/* กรณียังไม่ได้เชื่อม Steam */}
+      {/* กรณียังไม่ได้เชื่อม Steam (แยกข้อความระหว่างเจ้าของโปรไฟล์กับคนอื่น) */}
       {!hasSteam ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-[10px] border border-gray-800 bg-zinc-900 p-10 text-center">
           <p className="text-xs font-medium text-zinc-400">
-            เชื่อม Steam เพื่อดูข้อมูลส่วนนี้
+            {isOwner
+              ? "เชื่อม Steam เพื่อดูข้อมูลส่วนนี้"
+              : "ผู้เล่นนี้ยังไม่ได้เชื่อมต่อบัญชี Steam"}
           </p>
           {isOwner && (
             <Link

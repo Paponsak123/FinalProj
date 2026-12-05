@@ -1,34 +1,16 @@
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { PlayerProfile } from "@/types/player";
 import { PlayerProfileView, TabType } from "@/components/players/PlayerProfileView";
 
-function extractAccessToken(
-  cookieList: { name: string; value: string }[]
-): string | null {
+async function getPlayerByUsername(
+  username: string,
+  accessToken: string | null
+): Promise<PlayerProfile | null> {
   try {
-    const authCookies = cookieList
-      .filter((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"))
-      .sort((a, b) => a.name.localeCompare(b.name));
-    if (authCookies.length === 0) return null;
-
-    let raw = authCookies.map((c) => c.value).join("");
-    if (raw.startsWith("base64-")) {
-      raw = Buffer.from(raw.slice(7), "base64").toString("utf-8");
-    }
-    const parsed = JSON.parse(raw);
-    return typeof parsed?.access_token === "string" ? parsed.access_token : null;
-  } catch {
-    return null;
-  }
-}
-
-async function getPlayerByUsername(username: string): Promise<PlayerProfile | null> {
-  try {
-    const cookieStore = await cookies();
     const res = await fetch(`http://localhost:4000/api/players/${username}`, {
       cache: "no-store",
-      headers: { Cookie: cookieStore.toString() },
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     });
     if (!res.ok) return null;
     return res.json();
@@ -44,12 +26,19 @@ export default async function PlayerDynamicPage({
   params: Promise<{ username: string }>;
   searchParams: Promise<{ tab?: string; review?: string; edit?: string }>;
 }) {
-  const [{ username }, query] = await Promise.all([params, searchParams]);
-  const cookieStore = await cookies();
-  const accessToken = extractAccessToken(cookieStore.getAll());
+  const [{ username }, query, supabase] = await Promise.all([
+    params,
+    searchParams,
+    createClient(),
+  ]);
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const accessToken = session?.access_token ?? null;
 
   const [profile, currentUser] = await Promise.all([
-    getPlayerByUsername(username),
+    getPlayerByUsername(username, accessToken),
     getCurrentUser(),
   ]);
 

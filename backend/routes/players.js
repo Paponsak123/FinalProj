@@ -2,7 +2,7 @@
 
 const express = require("express");
 const Player = require("../models/Player");
-const { requireLogin } = require("../middleware/auth");
+const { requireLogin, optionalLogin } = require("../middleware/auth");
 const { toInt } = require("../utils/validation");
 
 const router = express.Router();
@@ -19,7 +19,7 @@ router.get("/api/players/games/search", async (req, res) => {
 });
 
 // GET /api/players/:username
-router.get("/api/players/:username", async (req, res) => {
+router.get("/api/players/:username", optionalLogin, async (req, res) => {
   try {
     const profile = await Player.findByUsername(
       req.params.username,
