@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { FavoriteGame } from "@/types/player";
+import { API_URL } from "@/lib/api/client";
 
 interface GameSearchItem {
   appid: number;
@@ -43,7 +44,7 @@ export function TopFavoritesSection({
       setSearching(true);
       try {
         const res = await fetch(
-          `http://localhost:4000/api/players/games/search?q=${encodeURIComponent(
+          `${API_URL}/api/players/games/search?q=${encodeURIComponent(
             searchQuery
           )}`
         );
@@ -74,7 +75,7 @@ export function TopFavoritesSection({
 
     try {
       const res = await fetch(
-        `http://localhost:4000/api/players/me/favorites/${activeSlot}`,
+        `${API_URL}/api/players/me/favorites/${activeSlot}`,
         {
           method: "PUT",
           headers: {
@@ -111,7 +112,7 @@ export function TopFavoritesSection({
     setRemovingPos(position);
     try {
       const res = await fetch(
-        `http://localhost:4000/api/players/me/favorites/${position}`,
+        `${API_URL}/api/players/me/favorites/${position}`,
         {
           method: "DELETE",
           headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},

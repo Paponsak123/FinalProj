@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 import { PlayerProfile } from "@/types/player";
 import { EditProfileModal, ImageUploadModal } from "./EditProfileModal";
 import { FollowListModal } from "./FollowListModal";
+import { API_URL } from "@/lib/api/client";
 
 export function ProfileHero({
   profile,
@@ -35,7 +36,7 @@ export function ProfileHero({
     try {
       const method = isFollowing ? "DELETE" : "POST";
       const res = await fetch(
-        `http://localhost:4000/api/players/${profile.username}/follow`,
+        `${API_URL}/api/players/${profile.username}/follow`,
         {
           method,
           headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
