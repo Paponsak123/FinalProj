@@ -52,17 +52,12 @@ export function PopularGamesSection({ games }: { games: PopularGame[] }) {
                 <h3 className="line-clamp-1 text-xs font-semibold text-stone-100 transition group-hover:text-lime-300">
                   {game.name}
                 </h3>
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-zinc-500">
-                      {game.release_year ?? "-"}
-                    </span>
-                    <span className="font-medium text-lime-300">
-                      ★ {game.avg_rating ?? "-"}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2 text-xs">
                   <span className="text-zinc-500">
-                    👁 {game.recent_players ?? game.review_count ?? 0}
+                    {game.release_year ?? "-"}
+                  </span>
+                  <span className="font-medium text-lime-300">
+                    ★ {game.avg_rating ?? "-"}
                   </span>
                 </div>
               </div>
