@@ -84,7 +84,8 @@ export function SettingsForm({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      window.location.href = "/";
+      // โหลดหน้าใหม่ทั้งหน้า ให้ proxy อ่าน cookie ที่ถูกลบแล้ว (ไม่งั้นจะโดนเด้งออกจาก /signin)
+      window.location.href = "/signin";
     } catch {
       setLoggingOut(false);
     }

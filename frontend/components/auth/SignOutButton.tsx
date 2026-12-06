@@ -11,7 +11,7 @@ export function SignOutButton() {
   async function handleSignOut() {
     const supabase = createClient();
     await supabase.auth.signOut(); // ลบ session (cookie) ออก
-    router.push("/");
+    router.push("/signin");
     router.refresh(); // ให้หน้าเว็บฝั่ง server อ่าน session ใหม่
   }
 
