@@ -4,7 +4,7 @@ const pool = require("../config/db");
 
 async function getDiscoverData() {
   const [spotlightRes, popularRes, reviewsRes, featuredPlayerRes] = await Promise.all([
-    // 1. เกม Spotlight ในส่วน Hero (เลือกเกมยอดนิยมที่มีรูปแบนเนอร์แนวนอน header_url)
+    // 1. เกม Spotlight ในส่วน Hero 5 เกม (หมุนเปลี่ยนไปเรื่อยๆ) เลือกเกมยอดนิยมที่มีรูปแบนเนอร์แนวนอน header_url
     pool.query(
       `SELECT
          appid,
@@ -19,7 +19,7 @@ async function getDiscoverData() {
        FROM public.games_with_stats
        WHERE header_url IS NOT NULL
        ORDER BY recent_players DESC, review_count DESC, avg_rating DESC NULLS LAST
-       LIMIT 1`
+       LIMIT 5`
     ),
 
     // 2. Popular This Week (6 เกม)
@@ -96,6 +96,7 @@ async function getDiscoverData() {
 
   return {
     spotlight: spotlightRes.rows[0] || null,
+    spotlights: spotlightRes.rows,
     popular_games: popularRes.rows,
     community_reviews: reviewsRes.rows,
     featured_player: featuredPlayer,

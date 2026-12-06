@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { heroImage } from "@/lib/cover";
 import { SpotlightGame } from "@/types/discover";
@@ -9,27 +10,64 @@ interface CurrentUser {
   displayName?: string | null;
 }
 
+const ROTATE_MS = 6000; // เปลี่ยนเกมทุก 6 วินาที
+
 export function DiscoverHero({
-  spotlight,
+  spotlights,
   user,
 }: {
-  spotlight: SpotlightGame | null;
+  spotlights: SpotlightGame[];
   user: CurrentUser | null;
 }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = spotlights.length;
+  const spotlight = spotlights[index] ?? null;
+
+  // หมุนเกมอัตโนมัติ: หยุดตอนเอาเมาส์ชี้, ตอนสลับไปแท็บอื่น และถ้าผู้ใช้ตั้งลดการเคลื่อนไหวไว้
+  // (index เปลี่ยน = เริ่มนับใหม่ กดเลือกเกมเองแล้วจะได้ดูครบ 6 วินาที)
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState === "visible") setIndex((i) => (i + 1) % count);
+    }, ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [count, paused, index]);
+
   return (
     <>
-      <section className="relative flex min-h-[558px] flex-col justify-between px-6 pt-16 pb-9 md:px-16">
-        {/* ใช้ภาพ library_hero (1920x620) ให้คมเต็มจอ ถ้าเกมไม่มีไฟล์นี้ค่อยใช้ header_url */}
-        <img
-          src={spotlight ? heroImage(spotlight.appid) : "https://placehold.co/1440x558"}
-          alt={spotlight?.name || "Featured game"}
-          onError={(e) => {
-            if (spotlight?.header_url && e.currentTarget.src !== spotlight.header_url) {
-              e.currentTarget.src = spotlight.header_url;
-            }
-          }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      <section
+        className="relative flex min-h-[558px] flex-col justify-between overflow-hidden px-6 pt-16 pb-9 md:px-16"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {/* วางรูปทุกเกมซ้อนกันแล้วค่อยๆ เฟด (โหลดรูปไว้ก่อน เปลี่ยนแล้วไม่กระพริบ)
+            ใช้ภาพ library_hero (1920x620) ให้คมเต็มจอ ถ้าเกมไม่มีไฟล์นี้ค่อยใช้ header_url */}
+        {count === 0 ? (
+          <img
+            src="https://placehold.co/1440x558"
+            alt="Featured game"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          spotlights.map((game, i) => (
+            <img
+              key={game.appid}
+              src={heroImage(game.appid)}
+              alt={i === index ? game.name : ""}
+              aria-hidden={i !== index}
+              onError={(e) => {
+                if (game.header_url && e.currentTarget.src !== game.header_url) {
+                  e.currentTarget.src = game.header_url;
+                }
+              }}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 motion-reduce:transition-none ${
+                i === index ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-neutral-900/95 via-neutral-900/75 to-neutral-900/5" />
         <div className="absolute inset-0 bg-gradient-to-b from-neutral-900/0 to-neutral-900/95" />
 
@@ -104,7 +142,7 @@ export function DiscoverHero({
 
           {/* Right Spotlight */}
           {spotlight && (
-            <div className="flex w-full max-w-sm flex-col gap-2">
+            <div key={spotlight.appid} className="flex w-full max-w-sm animate-in flex-col gap-2 fade-in duration-700 motion-reduce:animate-none">
               <div className="inline-flex items-center gap-2">
                 <span className="h-0.5 w-6 bg-lime-300" />
                 <span className="text-[10px] font-semibold tracking-wider text-lime-300">
@@ -124,6 +162,24 @@ export function DiscoverHero({
                   reviews
                 </span>
               </div>
+
+              {/* จุดเลือกเกม (กดเพื่อข้ามไปเกมนั้น) */}
+              {count > 1 && (
+                <div className="mt-2 flex items-center gap-2">
+                  {spotlights.map((game, i) => (
+                    <button
+                      key={game.appid}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      aria-label={`Show ${game.name}`}
+                      aria-current={i === index ? "true" : undefined}
+                      className={`h-1.5 rounded-full transition-all ${
+                        i === index ? "w-6 bg-lime-300" : "w-1.5 bg-zinc-500 hover:bg-zinc-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

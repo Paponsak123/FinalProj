@@ -19,7 +19,10 @@ export function DiscoverView({
   return (
     <main className="w-full flex-1 bg-neutral-900 text-stone-100">
       <div className="mx-auto w-full max-w-[1440px]">
-        <DiscoverHero spotlight={data.spotlight} user={user} />
+        <DiscoverHero
+          spotlights={data.spotlights?.length ? data.spotlights : data.spotlight ? [data.spotlight] : []}
+          user={user}
+        />
         <PopularGamesSection games={data.popular_games} />
         <CommunitySection
           reviews={data.community_reviews}
