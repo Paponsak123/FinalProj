@@ -95,10 +95,7 @@ export function DiscoverHero({
 
           {/* Right Spotlight */}
           {spotlight && (
-            <Link
-              href={`/games/${spotlight.appid}`}
-              className="flex w-full max-w-sm flex-col gap-2 transition hover:opacity-90"
-            >
+            <div className="flex w-full max-w-sm flex-col gap-2">
               <div className="inline-flex items-center gap-2">
                 <span className="h-0.5 w-6 bg-lime-300" />
                 <span className="text-[10px] font-semibold tracking-wider text-lime-300">
@@ -117,9 +114,8 @@ export function DiscoverHero({
                   {spotlight.genres?.[0] ?? "Game"} · {spotlight.review_count}{" "}
                   reviews
                 </span>
-                <span className="text-stone-100">↗</span>
               </div>
-            </Link>
+            </div>
           )}
         </div>
       </section>
