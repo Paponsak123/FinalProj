@@ -9,6 +9,8 @@ import { TopFavoritesSection } from "./TopFavoritesSection";
 import { RecentlyPlayedSection } from "./RecentlyPlayedSection";
 import { RecentReviewsSection } from "./RecentReviewsSection";
 import { FullReviewModal } from "@/components/review/FullReviewModal";
+import { GameDetailModal } from "@/components/game/GameDetailModal";
+import type { GameDetail } from "@/types/game";
 import { WriteReviewModal, type ReviewGame } from "@/components/review/WriteReviewModal";
 
 export type TabType = "overview" | "games" | "reviews";
@@ -52,12 +54,16 @@ export function PlayerProfileView({
   initialTab = "overview",
   activeReview = null,
   editingReview = null,
+  activeGame = null,
+  writeGame = null,
 }: {
   profile: PlayerProfile;
   accessToken: string | null;
   initialTab?: TabType;
   activeReview?: PlayerReview | null;
   editingReview?: PlayerReview | null;
+  activeGame?: GameDetail | null;
+  writeGame?: GameDetail | null;
 }) {
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
 
@@ -69,6 +75,11 @@ export function PlayerProfileView({
     activeTab === "overview"
       ? `/players/${profile.username}`
       : `/players/${profile.username}?tab=${activeTab}`;
+
+  const getWriteHref = (appid: number) =>
+    activeTab === "overview"
+      ? `/players/${profile.username}?write=${appid}`
+      : `/players/${profile.username}?tab=${activeTab}&write=${appid}`;
 
   const getEditHref = (reviewId: number) =>
     activeTab === "overview"
@@ -178,6 +189,18 @@ export function PlayerProfileView({
           editHref={getEditHref(Number(activeReview.id))}
         />
       )}
+
+      {/* Popup Game detail (กดการ์ดใน Recently played / Games) */}
+      {activeGame && (
+        <GameDetailModal
+          game={activeGame}
+          closeHref={closeHref}
+          writeHref={getWriteHref(activeGame.appid)}
+        />
+      )}
+
+      {/* Popup เขียนรีวิว (กด Write a review ใน popup Game detail) */}
+      {writeGame && <WriteReviewModal initialGame={writeGame} closeHref={closeHref} />}
 
       {/* Popup แก้ไขรีวิว */}
       {editingReview && (

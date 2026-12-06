@@ -14,6 +14,7 @@ interface RecentlyPlayedSectionProps {
 }
 
 export function RecentlyPlayedSection({
+  username,
   totalGamesCount,
   recentTwoWeeksHours,
   games,
@@ -23,6 +24,12 @@ export function RecentlyPlayedSection({
 }: RecentlyPlayedSectionProps) {
   const isOverview = mode === "overview";
   const displayedGames = isOverview ? games.slice(0, 6) : games;
+
+  // กดการ์ด = เปิด popup Game detail บนหน้าโปรไฟล์ (?game=appid) อยู่แท็บเดิม
+  const gameHref = (appid: number) =>
+    `/players/${username}?${isOverview ? "" : "tab=games&"}game=${appid}`;
+  const cardClass =
+    "group flex items-center gap-4 rounded-[10px] border border-gray-800 bg-zinc-900 p-3.5 transition";
 
   return (
     <section className="flex flex-col gap-5">
@@ -71,10 +78,10 @@ export function RecentlyPlayedSection({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {displayedGames.map((game) => (
-            <Link
+            <GameCardLink
               key={game.appid}
-              href={`/games/${game.appid}`}
-              className="group flex items-center gap-4 rounded-[10px] border border-gray-800 bg-zinc-900 p-3.5 transition hover:border-zinc-600"
+              href={game.in_catalog === false ? null : gameHref(game.appid)}
+              className={cardClass}
             >
               {/* Cover */}
               <div className="h-20 w-14 shrink-0 overflow-hidden rounded-[6px] border border-white/10 bg-neutral-800">
@@ -119,10 +126,28 @@ export function RecentlyPlayedSection({
                   )}
                 </div>
               </div>
-            </Link>
+            </GameCardLink>
           ))}
         </div>
       )}
     </section>
+  );
+}
+
+// เกมที่ไม่มีในตาราง games (เช่นเกมใน Steam ที่เรายังไม่ได้ seed) ไม่มีข้อมูลให้เปิด popup
+function GameCardLink({
+  href,
+  className,
+  children,
+}: {
+  href: string | null;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} scroll={false} className={`${className} hover:border-zinc-600`}>
+      {children}
+    </Link>
   );
 }
