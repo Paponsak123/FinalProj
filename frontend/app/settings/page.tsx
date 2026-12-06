@@ -1,35 +1,19 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { API_URL } from "@/lib/api/client";
+import { pickOpenIdParams } from "@/lib/steam";
 import { PlayerProfile } from "@/types/player";
 import { SettingsForm } from "@/components/settings/SettingsForm";
 
-function extractAccessToken(
-  cookieList: { name: string; value: string }[]
-): string | null {
-  try {
-    const authCookies = cookieList
-      .filter((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"))
-      .sort((a, b) => a.name.localeCompare(b.name));
-    if (authCookies.length === 0) return null;
-
-    let raw = authCookies.map((c) => c.value).join("");
-    if (raw.startsWith("base64-")) {
-      raw = Buffer.from(raw.slice(7), "base64").toString("utf-8");
-    }
-    const parsed = JSON.parse(raw);
-    return typeof parsed?.access_token === "string" ? parsed.access_token : null;
-  } catch {
-    return null;
-  }
-}
+export const metadata: Metadata = {
+  title: "Settings · Afterplay",
+};
 
 async function getMyProfile(username: string): Promise<PlayerProfile | null> {
   try {
-    const cookieStore = await cookies();
-    const res = await fetch(`http://localhost:4000/api/players/${username}`, {
+    const res = await fetch(`${API_URL}/api/players/${encodeURIComponent(username)}`, {
       cache: "no-store",
-      headers: { Cookie: cookieStore.toString() },
     });
     if (!res.ok) return null;
     return res.json();
@@ -38,23 +22,24 @@ async function getMyProfile(username: string): Promise<PlayerProfile | null> {
   }
 }
 
-export default async function SettingsPage() {
+// /settings (ต้อง login: proxy.ts พาไปหน้า Sign in ให้เอง)
+// Steam พากลับมาที่หน้านี้พร้อม ?openid.*=... หลังผู้ใช้ login Steam
+export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const user = await getCurrentUser();
   if (!user?.username) {
     redirect("/");
   }
 
-  const cookieStore = await cookies();
-  const accessToken = extractAccessToken(cookieStore.getAll());
   const profile = await getMyProfile(user.username);
-
   if (!profile) {
     redirect("/");
   }
 
+  const openid = pickOpenIdParams(await searchParams);
+
   return (
     <main className="w-full flex-1 bg-neutral-900 text-stone-100">
-      <SettingsForm profile={profile} accessToken={accessToken} />
+      <SettingsForm profile={profile} openid={openid} />
     </main>
   );
 }
