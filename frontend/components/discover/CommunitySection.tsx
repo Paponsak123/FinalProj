@@ -63,14 +63,12 @@ export function CommunitySection({
 
                 <div className="flex flex-1 flex-col gap-3">
                   <div className="flex items-center justify-between text-xs">
-                    <Link
-                      href={`/players/${review.user}`}
-                      className="flex items-center gap-2 hover:text-lime-300"
-                    >
+                    {/* แสดงชื่อและรูปเฉยๆ บนการ์ด ไม่ลิงก์ไปหน้าโปรไฟล์ */}
+                    <div className="flex items-center gap-2">
                       <img
                         src={review.avatar || "https://placehold.co/24x24"}
                         alt={review.user}
-                        className="h-6 w-6 rounded-full"
+                        className="h-6 w-6 rounded-full object-cover"
                       />
                       <span className="font-semibold text-stone-100">
                         {review.user}
@@ -81,7 +79,7 @@ export function CommunitySection({
                           {review.hours_played} hrs
                         </span>
                       )}
-                    </Link>
+                    </div>
                     <span className="text-zinc-500">{review.time_ago}</span>
                   </div>
 

@@ -165,6 +165,7 @@ export function FullReviewModal({ review, closeHref, editHref }: Props) {
   }
 
   const author = review.display_name || review.username;
+  const authorHref = `/players/${review.username.replace(/^@/, "")}`;
   const isMine = me?.id === review.user_id;
   const commentCount = comments?.length ?? review.comment_count;
 
@@ -212,9 +213,13 @@ export function FullReviewModal({ review, closeHref, editHref }: Props) {
             {/* คนเขียน */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Avatar url={review.avatar_url} name={review.username} size={40} />
+                <Link href={authorHref} className="shrink-0">
+                  <Avatar url={review.avatar_url} name={review.username} size={40} />
+                </Link>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[13px] font-semibold">{author}</span>
+                  <Link href={authorHref} className="w-fit text-[13px] font-semibold transition hover:text-accent">
+                    {author}
+                  </Link>
                   <span className="flex flex-wrap items-center gap-2 text-[11px] text-text-muted">
                     <span>
                       reviewed
@@ -309,15 +314,21 @@ export function FullReviewModal({ review, closeHref, editHref }: Props) {
                 <ul className="flex flex-col gap-5">
                   {comments.map((comment) => {
                     const commentLiked = likedComments.includes(comment.id);
+                    const commenterHref = `/players/${comment.username.replace(/^@/, "")}`;
                     return (
                       <li key={comment.id} className="flex gap-3">
-                        <Avatar url={comment.avatar_url} name={comment.username} size={30} />
+                        <Link href={commenterHref} className="shrink-0">
+                          <Avatar url={comment.avatar_url} name={comment.username} size={30} />
+                        </Link>
                         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-semibold">
+                              <Link
+                                href={commenterHref}
+                                className="text-xs font-semibold transition hover:text-accent"
+                              >
                                 {comment.display_name || comment.username}
-                              </span>
+                              </Link>
                               <span className="text-[10px] text-text-subtle">{longDate(comment.created_at)}</span>
                             </div>
                             <div className="flex items-center gap-3 text-[10px] text-text-muted">
