@@ -208,6 +208,44 @@ async function unfollow(followerId, targetUsername) {
   return { following: false, followers: countRes.rows[0].n };
 }
 
+async function getFollowList(username, type, viewerId = null) {
+  const cleanUsername = username.replace(/^@/, "").toLowerCase();
+  const targetRes = await pool.query(
+    `SELECT id FROM public.profiles WHERE LOWER(username) = $1`,
+    [cleanUsername]
+  );
+  if (targetRes.rowCount === 0) return null;
+  const targetId = targetRes.rows[0].id;
+
+  const isFollowers = type === "followers";
+  const joinCondition = isFollowers
+    ? "p.id = f.follower_id WHERE f.following_id = $1"
+    : "p.id = f.following_id WHERE f.follower_id = $1";
+
+  const { rows } = await pool.query(
+    `SELECT
+       p.id,
+       p.username,
+       COALESCE(p.display_name, p.username) AS name,
+       p.avatar_url AS avatar,
+       COALESCE(p.bio, '') AS bio,
+       CASE
+         WHEN $2::uuid IS NOT NULL AND EXISTS (
+           SELECT 1 FROM public.follows f2
+           WHERE f2.follower_id = $2::uuid AND f2.following_id = p.id
+         ) THEN true
+         ELSE false
+       END AS is_following,
+       ($2::uuid IS NOT NULL AND p.id = $2::uuid) AS is_self
+     FROM public.follows f
+     JOIN public.profiles p ON ${joinCondition}
+     ORDER BY p.display_name ASC NULLS LAST, p.username ASC`,
+    [targetId, viewerId || null]
+  );
+
+  return rows;
+}
+
 async function searchGames(query) {
   const keyword = (query || "").trim();
   const { rows } = await pool.query(
@@ -297,6 +335,7 @@ module.exports = {
   findByUsername,
   follow,
   unfollow,
+  getFollowList,
   searchGames,
   setFavorite,
   removeFavorite,

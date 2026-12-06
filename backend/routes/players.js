@@ -91,6 +91,39 @@ router.delete("/api/players/:username/follow", requireLogin, async (req, res) =>
   }
 });
 
+
+// GET /api/players/:username/followers -> รายชื่อคนที่ติดตามผู้เล่นนี้
+router.get("/api/players/:username/followers", optionalLogin, async (req, res) => {
+  try {
+    const list = await Player.getFollowList(
+      req.params.username,
+      "followers",
+      req.user?.id || null
+    );
+    if (!list) return res.status(404).json({ error: "ไม่พบผู้เล่นนี้" });
+    return res.json(list);
+  } catch (error) {
+    console.error("Load followers error:", error);
+    return res.status(500).json({ error: "โหลดรายชื่อผู้ติดตามไม่สำเร็จ" });
+  }
+});
+
+// GET /api/players/:username/following -> รายชื่อคนที่ผู้เล่นนี้กำลังติดตาม
+router.get("/api/players/:username/following", optionalLogin, async (req, res) => {
+  try {
+    const list = await Player.getFollowList(
+      req.params.username,
+      "following",
+      req.user?.id || null
+    );
+    if (!list) return res.status(404).json({ error: "ไม่พบผู้เล่นนี้" });
+    return res.json(list);
+  } catch (error) {
+    console.error("Load following error:", error);
+    return res.status(500).json({ error: "โหลดรายชื่อที่กำลังติดตามไม่สำเร็จ" });
+  }
+});
+
 // PUT /api/players/me/favorites/:position -> เพิ่ม/เปลี่ยนเกมในช่อง 1-5
 router.put("/api/players/me/favorites/:position", requireLogin, async (req, res) => {
   const position = toInt(req.params.position, 1, 5);

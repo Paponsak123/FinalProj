@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { PlayerProfile } from "@/types/player";
 import { EditProfileModal, ImageUploadModal } from "./EditProfileModal";
+import { FollowListModal } from "./FollowListModal";
 
 export function ProfileHero({
   profile,
@@ -13,12 +14,16 @@ export function ProfileHero({
   accessToken: string | null;
 }) {
   const [followers, setFollowers] = useState(profile.stats.followers);
+  const [followingCount, setFollowingCount] = useState(profile.stats.following);
   const [isFollowing, setIsFollowing] = useState(profile.is_following);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [imageModalMode, setImageModalMode] = useState<
     "avatar" | "banner" | null
+  >(null);
+  const [followModalTab, setFollowModalTab] = useState<
+    "followers" | "following" | null
   >(null);
 
   const formatNumber = (num: number) =>
@@ -62,7 +67,7 @@ export function ProfileHero({
   return (
     <>
       <section className="relative flex flex-col justify-end gap-6 px-6 pt-56 pb-8 md:px-16">
-        {/* Banner (Hover แล้วขึ้นปุ่มรูปดินสอมุมขวาบน) */}
+        {/* Banner */}
         <div className="group/banner absolute inset-x-0 top-0 h-96 overflow-hidden bg-zinc-900">
           {profile.banner && (
             <img
@@ -88,7 +93,7 @@ export function ProfileHero({
 
         <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex items-center gap-6">
-            {/* รูปโปรไฟล์ (Hover แล้วขึ้นไอคอนดินสอตรงกลาง) */}
+            {/* Avatar */}
             {profile.is_owner ? (
               <button
                 type="button"
@@ -204,23 +209,34 @@ export function ProfileHero({
               </span>
               <span className="text-xs text-zinc-500">reviews</span>
             </div>
-            <div className="flex flex-col gap-1">
-              <span className="font-['Space_Grotesk'] text-2xl text-stone-100">
+            <button
+              type="button"
+              onClick={() => setFollowModalTab("followers")}
+              className="group flex flex-col gap-1 text-left transition"
+            >
+              <span className="font-['Space_Grotesk'] text-2xl text-stone-100 transition group-hover:text-lime-300">
                 {formatNumber(followers)}
               </span>
-              <span className="text-xs text-zinc-500">followers</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="font-['Space_Grotesk'] text-2xl text-stone-100">
-                {profile.stats.following}
+              <span className="text-xs text-zinc-500 transition group-hover:text-stone-300">
+                followers
               </span>
-              <span className="text-xs text-zinc-500">following</span>
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFollowModalTab("following")}
+              className="group flex flex-col gap-1 text-left transition"
+            >
+              <span className="font-['Space_Grotesk'] text-2xl text-stone-100 transition group-hover:text-lime-300">
+                {formatNumber(followingCount)}
+              </span>
+              <span className="text-xs text-zinc-500 transition group-hover:text-stone-300">
+                following
+              </span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Modal แก้ไขข้อมูลโปรไฟล์ทั้งหมด */}
       {isEditOpen && (
         <EditProfileModal
           profile={profile}
@@ -229,13 +245,27 @@ export function ProfileHero({
         />
       )}
 
-      {/* Modal แก้ไขรูปโปรไฟล์หรือ Banner ตอนกดไอคอนดินสอ */}
       {imageModalMode && (
         <ImageUploadModal
           mode={imageModalMode}
           profile={profile}
           accessToken={accessToken}
           onClose={() => setImageModalMode(null)}
+        />
+      )}
+
+      {followModalTab && (
+        <FollowListModal
+          username={profile.username}
+          initialTab={followModalTab}
+          followersCount={followers}
+          followingCount={followingCount}
+          accessToken={accessToken}
+          isOwner={profile.is_owner}
+          onClose={() => setFollowModalTab(null)}
+          onOwnFollowingChange={(delta) =>
+            setFollowingCount((prev) => Math.max(0, prev + delta))
+          }
         />
       )}
     </>
