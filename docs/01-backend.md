@@ -40,12 +40,19 @@ backend/
 new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DB_SSL === "false" ? false : { rejectUnauthorized: false },
-  max: 5,
+  max: 2,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 5_000,
 });
+pool.on("error", ...); // pooler ตัด connection ที่ว่างได้ ดักไว้ไม่ให้ node crash
 ```
 
 - `Pool` = เปิดการเชื่อมต่อค้างไว้หลายเส้น ใช้ซ้ำได้ ไม่ต้องต่อใหม่ทุก request
-- ตอนนี้ใช้ Direct connection ของ Supabase (ต้องมี IPv6) ถ้า deploy บน Vercel ต้องเปลี่ยนเป็น **Session pooler**
+- `max: 2` + `idleTimeoutMillis` = บน Vercel มี backend หลายตัวพร้อมกัน แต่ละตัวถือ connection น้อยๆ และคืนเร็ว
+- `connectionTimeoutMillis` = ต่อ database ไม่ได้ภายใน 5 วินาทีให้ error เลย ไม่ค้างจน request timeout
+- `DATABASE_URL` ใช้ **Transaction pooler (port 6543)** ทั้งบนเครื่องและบน Vercel (Supabase Dashboard > Connect > Transaction pooler)
+  - ห้ามใช้ Session pooler (port 5432) บน Vercel: รับได้แค่ 15 connection พอคนใช้พร้อมกันจะเจอ `EMAXCONNSESSION max clients reached` แล้ว API error 500 แบบสุ่ม
+  - แก้ `DATABASE_URL` ใน `.env` แล้ว ต้องไปแก้ใน Vercel (โปรเจกต์ `finalproj-api` > Settings > Environment Variables) แล้ว Redeploy ด้วย เพราะ `.env` ไม่ขึ้น Vercel
 
 ## ตารางใน database (`supabase/schema.sql`)
 
