@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getGame } from "@/lib/api/games";
 import { PlayerProfile } from "@/types/player";
 import { PlayerProfileView, TabType } from "@/components/players/PlayerProfileView";
 
@@ -25,7 +26,13 @@ export default async function PlayerDynamicPage({
   searchParams,
 }: {
   params: Promise<{ username: string }>;
-  searchParams: Promise<{ tab?: string; review?: string; edit?: string }>;
+  searchParams: Promise<{
+    tab?: string;
+    review?: string;
+    edit?: string;
+    game?: string;
+    write?: string;
+  }>;
 }) {
   const [{ username }, query, supabase] = await Promise.all([
     params,
@@ -75,6 +82,13 @@ export default async function PlayerDynamicPage({
     ? reviewsList.find((r) => Number(r.id) === editId) ?? null
     : null;
 
+  // ?game=123 = popup Game detail, ?write=123 = popup เขียนรีวิว (หาเกมไม่เจอ = ไม่เปิด)
+  const loadGame = (value?: string) => {
+    const appid = Number(value);
+    return Number.isInteger(appid) && appid > 0 ? getGame(appid).catch(() => null) : null;
+  };
+  const [activeGame, writeGame] = await Promise.all([loadGame(query.game), loadGame(query.write)]);
+
   return (
     <PlayerProfileView
       profile={{ ...profile, is_owner: isOwner }}
@@ -82,6 +96,8 @@ export default async function PlayerDynamicPage({
       initialTab={initialTab}
       activeReview={activeReview}
       editingReview={editingReview}
+      activeGame={activeGame}
+      writeGame={writeGame}
     />
   );
 }

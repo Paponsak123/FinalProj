@@ -14,6 +14,7 @@ export interface RecentlyPlayedGame {
   appid: number;
   title: string;
   image: string | null;
+  in_catalog?: boolean; // มีเกมนี้ในตาราง games (เปิด popup ได้)
   is_active: boolean;
   status: string;
   last_played: string | null;

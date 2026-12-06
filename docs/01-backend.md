@@ -52,7 +52,7 @@ new Pool({
 | ตาราง | เก็บอะไร |
 |---|---|
 | `profiles` | ข้อมูลผู้ใช้ (username, display_name, avatar, bio, steam_id) — สร้างอัตโนมัติตอนสมัคร |
-| `games` | 75 เกมจาก Steam (ชื่อ, ปก, แนว, ปี, ผู้พัฒนา) |
+| `games` | 305 เกมจาก Steam (ชื่อ, ปก, แนว, ปี, ผู้พัฒนา) |
 | `reviews` | รีวิว: ดาว 1–5, ข้อความ, ชั่วโมงเล่น, สปอยล์, verified — **1 คนรีวิวได้ 1 ครั้งต่อเกม** |
 | `review_likes` | ใคร like รีวิวไหน |
 | `comments` | คอมเมนต์ใต้รีวิว |
@@ -136,7 +136,7 @@ npm run seed:dry   # ลองดึงดูเฉย ๆ ไม่บันท
 npm run seed       # ดึงแล้วบันทึกลงตาราง games
 ```
 
-1. วนรายการ `APP_IDS` (75 เกม)
+1. วนรายการ `APP_IDS` (305 เกม, ~8 นาที)
 2. เรียก `https://store.steampowered.com/api/appdetails?appids=...` ทีละเกม
 3. หาปกแนวตั้ง (`library_600x900.jpg`)
 4. บันทึกทั้งหมดใน transaction เดียวด้วย `INSERT ... ON CONFLICT (appid) DO UPDATE` (รันซ้ำได้ ไม่ซ้ำซ้อน)

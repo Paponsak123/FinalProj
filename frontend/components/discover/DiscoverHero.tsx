@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { heroImage } from "@/lib/cover";
 import { SpotlightGame } from "@/types/discover";
 
 interface CurrentUser {
@@ -16,9 +19,15 @@ export function DiscoverHero({
   return (
     <>
       <section className="relative flex min-h-[558px] flex-col justify-between px-6 pt-16 pb-9 md:px-16">
+        {/* ใช้ภาพ library_hero (1920x620) ให้คมเต็มจอ ถ้าเกมไม่มีไฟล์นี้ค่อยใช้ header_url */}
         <img
-          src={spotlight?.header_url || "https://placehold.co/1440x558"}
+          src={spotlight ? heroImage(spotlight.appid) : "https://placehold.co/1440x558"}
           alt={spotlight?.name || "Featured game"}
+          onError={(e) => {
+            if (spotlight?.header_url && e.currentTarget.src !== spotlight.header_url) {
+              e.currentTarget.src = spotlight.header_url;
+            }
+          }}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-neutral-900/95 via-neutral-900/75 to-neutral-900/5" />
