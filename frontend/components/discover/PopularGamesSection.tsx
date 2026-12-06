@@ -7,7 +7,7 @@ export function PopularGamesSection({ games }: { games: PopularGame[] }) {
       <div className="flex items-end justify-between">
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold tracking-wider text-lime-300">
-            POPULAR THIS WEEK
+            POPULAR LAST TWO WEEKS
           </span>
           <h2 className="font-['Space_Grotesk'] text-3xl font-bold text-stone-100">
             Taking over our playtime
