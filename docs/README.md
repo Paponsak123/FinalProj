@@ -83,7 +83,7 @@ npm run dev        # http://localhost:3000
 |---|---|
 | Backend + database | ✅ เสร็จ |
 | สมัคร / login / ลืมรหัสผ่าน | ✅ เสร็จ |
-| หน้า Games + popup Game detail | ✅ เสร็จ (ข้อมูลจริง 285 เกม) |
+| หน้า Games + popup Game detail | ✅ เสร็จ (ข้อมูลจริง 305 เกม) |
 | เขียน / แก้ / ลบรีวิว | ✅ เสร็จ |
 | หน้า Reviews | ✅ เสร็จ |
 | popup รีวิวเต็ม + like + คอมเมนต์ | ✅ เสร็จ |

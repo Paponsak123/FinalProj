@@ -59,9 +59,13 @@ const APP_IDS = [
   383870, 686810, 1217060, 1366540, 683320, 1361210, 460930, 635260, 594570, 211820,
   1030840, 952060, 881100, 1237950, 1259420, 976310, 232090, 823130, 282070, 311690,
   977950, 254700, 636480, 703080, 513710, 2670630, 20900, 20920, 335300, 239030,
+  // เกมที่อยู่ในคลัง Steam ของสมาชิก (ให้กดเปิด popup จากหน้าโปรไฟล์ได้)
+  578080, 714010, 1422450, 2669320, 2357570, 2138720, 1568590, 1934780, 1058450, 4704690,
+  2507950, 2073850, 1997040, 1607250, 407530, 2195250, 1507190, 1446780, 1056600, 582660,
 ];
 
 const DELAY_MS = 1500; // Steam จำกัดประมาณ 200 request ต่อ 5 นาที
+const TIMEOUT_MS = 15000; // request ไหนค้างเกินนี้ให้ข้ามไป ไม่งั้นสคริปต์ค้างทั้งตัว
 const dryRun = process.argv.includes("--dry-run");
 const cliIds = process.argv.slice(2).filter((a) => /^\d+$/.test(a)).map(Number);
 const appIds = [...new Set(cliIds.length ? cliIds : APP_IDS)];
@@ -84,7 +88,10 @@ function cleanText(html = "") {
 async function findCover(appid) {
   const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}`;
   for (const file of ["library_600x900.jpg", "library_600x900_2x.jpg"]) {
-    const res = await fetch(`${base}/${file}`, { method: "HEAD" });
+    const res = await fetch(`${base}/${file}`, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (res.ok) return `${base}/${file}`;
   }
   return null;
@@ -92,7 +99,7 @@ async function findCover(appid) {
 
 async function fetchGame(appid) {
   const url = `https://store.steampowered.com/api/appdetails?appids=${appid}&l=english&cc=us`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (res.status === 429) throw new Error("Steam rate limit (429): รอสักครู่แล้วรันใหม่");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
