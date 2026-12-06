@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MessagesSquare } from "lucide-react";
-import { formatCompact, formatNumber } from "@/lib/format";
-import { monthAnchor, monthLabel, reviewsHref } from "@/lib/reviews-query";
+import { formatCompact } from "@/lib/format";
+import { reviewsHref } from "@/lib/reviews-query";
+import { MonthJumpList } from "./MonthJumpList";
 import type { ReviewOverview, ReviewQuery } from "@/types/review";
 
 type Props = {
@@ -15,30 +16,14 @@ type Props = {
 export function ReviewSidebar({ query, months, trending }: Props) {
   return (
     <aside className="flex w-full flex-col gap-6 lg:sticky lg:top-6 lg:w-[328px] lg:shrink-0">
-      {/* Jump to a month: เดือนที่ยังไม่ได้โหลด จะโหลดเพิ่มให้ถึงเดือนนั้นก่อน */}
+      {/* Jump to a month */}
       {months.length > 0 && (
         <section className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6">
           <div className="flex flex-col gap-2">
             <p className="text-[10px] font-semibold text-accent uppercase">The conversation, archived</p>
             <h2 className="font-display text-2xl">Jump to a month</h2>
           </div>
-          <ul className="flex max-h-[280px] flex-col overflow-y-auto">
-            {months.map((m, i) => (
-              <li key={m.month}>
-                <Link
-                  href={`${reviewsHref(query, { months: Math.max(query.months, i + 1) })}#${monthAnchor(m.month)}`}
-                  className={
-                    i === 0
-                      ? "flex items-center justify-between py-2 text-[13px] font-semibold text-accent"
-                      : "flex items-center justify-between py-2 text-[13px] text-text-muted hover:text-text"
-                  }
-                >
-                  {monthLabel(m.month)}
-                  <span className="text-[10px] font-normal text-text-subtle">{formatNumber(m.count)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MonthJumpList query={query} months={months} />
         </section>
       )}
 
