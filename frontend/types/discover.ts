@@ -56,6 +56,7 @@ export interface FeaturedPlayer {
 
 export interface DiscoverData {
   spotlight: SpotlightGame | null;
+  spotlights?: SpotlightGame[]; // เกมที่หมุนใน Hero (ตัวแรก = spotlight)
   popular_games: PopularGame[];
   community_reviews: CommunityReview[];
   featured_player: FeaturedPlayer | null;
