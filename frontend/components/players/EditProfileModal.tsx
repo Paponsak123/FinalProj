@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { PlayerProfile } from "@/types/player";
+import { API_URL } from "@/lib/api/client";
 
 // ย่อขนาดรูปที่เลือกจากเครื่องให้อัตโนมัติเพื่อให้โหลดไวและบันทึกลง DB ได้ทันที
 function compressImageFile(
@@ -94,7 +95,7 @@ export function ImageUploadModal({
     setErrorMsg(null);
 
     try {
-      const res = await fetch("http://localhost:4000/api/players/me", {
+      const res = await fetch(`${API_URL}/api/players/me`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -297,7 +298,7 @@ export function EditProfileModal({
     setErrorMsg(null);
 
     try {
-      const res = await fetch("http://localhost:4000/api/players/me", {
+      const res = await fetch(`${API_URL}/api/players/me`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

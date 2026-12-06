@@ -3,13 +3,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { getGame } from "@/lib/api/games";
 import { PlayerProfile } from "@/types/player";
 import { PlayerProfileView, TabType } from "@/components/players/PlayerProfileView";
+import { API_URL } from "@/lib/api/client";
 
 async function getPlayerByUsername(
   username: string,
   accessToken: string | null
 ): Promise<PlayerProfile | null> {
   try {
-    const res = await fetch(`http://localhost:4000/api/players/${username}`, {
+    const res = await fetch(`${API_URL}/api/players/${username}`, {
       cache: "no-store",
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     });

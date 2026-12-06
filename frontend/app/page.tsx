@@ -1,10 +1,11 @@
 import { getCurrentUser } from "@/lib/auth";
 import { DiscoverData } from "@/types/discover";
 import { DiscoverView } from "@/components/discover/DiscoverView";
+import { API_URL } from "@/lib/api/client";
 
 async function getDiscoverData(): Promise<DiscoverData> {
   try {
-    const res = await fetch("http://localhost:4000/api/discover", {
+    const res = await fetch(`${API_URL}/api/discover`, {
       cache: "no-store",
     });
     if (!res.ok) {

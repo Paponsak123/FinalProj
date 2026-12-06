@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
+import { API_URL } from "@/lib/api/client";
 
 interface FollowUser {
   id: string;
@@ -42,7 +43,7 @@ export function FollowListModal({
     let cancelled = false;
     setLoading(true);
 
-    fetch(`http://localhost:4000/api/players/${username}/${activeTab}`, {
+    fetch(`${API_URL}/api/players/${username}/${activeTab}`, {
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       credentials: "include",
     })
@@ -71,7 +72,7 @@ export function FollowListModal({
     try {
       const method = target.is_following ? "DELETE" : "POST";
       const res = await fetch(
-        `http://localhost:4000/api/players/${target.username}/follow`,
+        `${API_URL}/api/players/${target.username}/follow`,
         {
           method,
           headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
