@@ -11,20 +11,13 @@ import { safeNext } from "@/lib/safe-next";
 
 export default function SignInPage({ searchParams }: PageProps<"/signin">) {
   // ?next= มาจาก proxy.ts (หน้าที่จะไปก่อนโดนเด้งมา login)
-  // ?error=link มาจาก /auth/callback (ลิงก์ในอีเมลหมดอายุ)
   const params = use(searchParams);
   const next = typeof params.next === "string" ? params.next : null;
 
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(
-    params.error === "link"
-      ? "That link is invalid or has expired. Please try again."
-      : params.error === "other-device"
-        ? "Open the email link in the same browser where you asked for it."
-        : "",
-  );
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
